@@ -1,0 +1,25 @@
+{
+  "protocol": {
+    "seed": 42,
+    "tasks_path": "data/datasets/multistep_v1/tasks.json",
+    "recipes_path": "data/datasets/multistep_v1/recipe_catalog.json",
+    "output_root": "outputs/pretrained_baselines",
+    "max_steps": 12,
+    "generation": {"max_prompt_tokens": 4096, "max_new_tokens": 128},
+    "rewards": {"success": 1.0, "step_cost": 0.01, "invalid_cost": 0.05, "repeat_failure_cost": 0.05}
+  },
+  "models": {
+    "qwen3_4b": {
+      "model_name": "Qwen/Qwen3-4B-Instruct-2507",
+      "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "expected_model_type": "qwen3",
+      "native_tool_format": "openai"
+    },
+    "xlam2_3b": {
+      "model_name": "Salesforce/xLAM-2-3b-fc-r",
+      "model_revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+      "expected_model_type": "qwen2",
+      "native_tool_format": "flat"
+    }
+  }
+}

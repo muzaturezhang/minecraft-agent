@@ -1,0 +1,71 @@
+{
+  "version": "rl_curriculum",
+  "algorithm": "episodic_rloo",
+  "model_name": "Qwen/Qwen3-0.6B",
+  "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "seed": 42,
+  "tasks_path": "data/datasets/multistep_v1/tasks.json",
+  "recipes_path": "data/datasets/multistep_v1/recipe_catalog.json",
+  "output_root": "outputs/rl_curriculum",
+  "train_scene_limit": 0,
+  "updates": 1000,
+  "group_size": 4,
+  "max_steps": 12,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.0,
+  "max_grad_norm": 1.0,
+  "kl_beta": 0.01,
+  "loss_normalizer": 128.0,
+  "dtype": "auto",
+  "gradient_checkpointing": true,
+  "lora": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "generation": {
+    "max_prompt_tokens": 4096,
+    "max_new_tokens": 128,
+    "temperature": 1.0
+  },
+  "rewards": {
+    "success": 1.0,
+    "step_cost": 0.01,
+    "invalid_cost": 0.05,
+    "repeat_failure_cost": 0.05
+  },
+  "curriculum": [
+    {
+      "through_update": 1000,
+      "difficulties": [
+        "L0",
+        "L1",
+        "L2"
+      ]
+    }
+  ],
+  "validation": {
+    "every_updates": 250,
+    "scene_limit": 30,
+    "instruction_variant": 0
+  },
+  "checkpoint_every_updates": 100,
+  "abort_after_zero_signal_groups": 20,
+  "abort_after_no_success_groups": 40,
+  "initial_adapter": "models/sft_warmup",
+  "scene_sampling": "shuffled_epoch",
+  "batch_rollouts": true,
+  "actor_adapter": "models/rl_78",
+  "recovery_pool_path": null,
+  "recovery_fraction": 0.0,
+  "credit_assignment": "recovery_local",
+  "branch_weight": 0.5,
+  "branch_max_prefix": 6,
+  "adaptive_curriculum_path": "data/datasets/rl_curriculum_v1/pool.json"
+}

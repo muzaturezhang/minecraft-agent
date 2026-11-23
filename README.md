@@ -1,6 +1,6 @@
-# Minecraft Agent: State-Conditioned Tool-Call Data
+# Minecraft Agent: Reinforcement Learning for Multistep Tool Use
 
-This repository contains data construction, offline rule replay and game tool execution for a Chinese-instruction Minecraft agent. Given a final goal, inventory, a bounded world state and execution history, each training example predicts the next high-level tool call.
+This repository contains trained Qwen3 LoRA adapters, reinforcement-learning code, validation results, data construction, offline rule replay and game tool execution for a Chinese-instruction Minecraft agent. Given a final goal, inventory, a bounded world state and execution history, each training example predicts the next high-level tool call.
 
 ## Contents
 
@@ -12,7 +12,19 @@ This repository contains data construction, offline rule replay and game tool ex
 - `tests/`: offline software tests.
 - `mineflayer/`: original executor and connection/smoke-test scripts, with dependency manifests. Installed third-party packages are excluded.
 
-The executor supports seven high-level calls: `navigate_to`, `collect_resource`, `retrieve_items`, `craft_item`, `smelt_item`, `equip_item` and `give_items`. The model observation adapter and full model-driven control loop are the next implementation stage. Minecraft servers, model checkpoints and installed third-party packages are not included.
+The executor supports seven high-level calls: `navigate_to`, `collect_resource`, `retrieve_items`, `craft_item`, `smelt_item`, `equip_item` and `give_items`. The model observation adapter and full model-driven control loop are the next implementation stage. Trained PEFT adapters are in `models/`. Minecraft servers and installed third-party packages are not included.
+
+## RL model and results
+
+The best verified adapter, `models/rl_78`, completes **117/150 validation tasks (78%)** with greedy decoding and a 12-call budget in the rule environment. Seven adapters cover warm-up and trained stages. `models/manifest.json` records hashes, `results/` includes validation episodes, and [RL training and evaluation](docs/rl_training.md) explains RLOO and loading commands.
+
+```bash
+python -m pip install -r configs/requirements_rl.txt
+export MC_REMOTE_HOSTNAME="$(hostname)"
+python scripts/evaluate_rl.py --config configs/rl_evaluate.json --adapter models/rl_78 --split valid --limit 0
+```
+
+Run from the repository root on the intended CUDA machine. The pinned base and tokenizer download from Hugging Face. Five learned actions cover collection, retrieval, crafting, smelting and equipment. Live Mineflayer policy integration remains a next stage. The new adaptive curriculum has no verified final score yet.
 
 ## Dataset
 
@@ -69,6 +81,6 @@ Scenarios use exposed resource patches, known containers and available facilitie
 
 Task families draw on [MineDojo](https://github.com/MineDojo/MineDojo), tool progression on [MineRL](https://minerl.readthedocs.io/en/v0.4.4/environments/), and inventory planning on [Plancraft](https://github.com/gautierdag/plancraft). The trajectories here are constructed for this project's interfaces.
 
-The MineDojo task-template snapshot, provenance and MIT notice are retained in `data/raw/minedojo/`. Recipe data comes from the declared `minecraft-data` package. Minecraft is a trademark of Mojang/Microsoft. No Minecraft binaries, worlds, textures or model weights are included.
+The MineDojo task-template snapshot, provenance and MIT notice are retained in `data/raw/minedojo/`. Recipe data comes from the declared `minecraft-data` package. Minecraft is a trademark of Mojang/Microsoft. Minecraft binaries, worlds and textures are excluded. Project-trained LoRA adapters are included in `models/`, with Qwen attribution and its Apache 2.0 license.
 
 No project-wide redistribution license has been selected for the original project code and generated data. Retained third-party notices apply to their respective material.

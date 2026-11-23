@@ -1,0 +1,7 @@
+# Initial reproducible Linux/CUDA stack. Resolve and smoke-test on the remote host.
+# Install a compatible torch CUDA wheel separately according to the remote driver.
+torch==2.6.0
+transformers==4.51.3
+peft==0.15.2
+accelerate==1.6.0
+safetensors==0.5.3

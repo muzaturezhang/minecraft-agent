@@ -1,0 +1,91 @@
+{
+  "protocol": {
+    "split": "valid",
+    "scenarios": 150,
+    "greedy": true,
+    "max_calls": 12,
+    "seed": 42,
+    "environment": "bounded rule replay",
+    "test_evaluated": false
+  },
+  "models": {
+    "sft_warmup": {
+      "base_model": "Qwen/Qwen3-0.6B",
+      "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "completed": 53,
+      "validation_scenarios": 150,
+      "success_rate": 0.35333333333333333,
+      "sha256": {
+        "adapter_config.json": "420f05a737fa5fc6bdab92fda4875dec6e8a5440cb8f002015d6e0478f0dfbdc",
+        "adapter_model.safetensors": "968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d"
+      }
+    },
+    "rl_400": {
+      "base_model": "Qwen/Qwen3-0.6B",
+      "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "completed": 70,
+      "validation_scenarios": 150,
+      "success_rate": 0.4666666666666667,
+      "sha256": {
+        "adapter_config.json": "a93d2bdc175dadaef8338d8981cc0a4e1eee6bd8ada103db6a29cc3f83279814",
+        "adapter_model.safetensors": "737ab6e064fadbad3068ebd2d4302816fbd01d3c1f475f064fa6d95a199f145a"
+      }
+    },
+    "rl_64": {
+      "base_model": "Qwen/Qwen3-0.6B",
+      "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "completed": 96,
+      "validation_scenarios": 150,
+      "success_rate": 0.64,
+      "sha256": {
+        "adapter_config.json": "e7d12f74324ca7d888844a112a1a32adf5204453eb04cd914474bf8e17ec6059",
+        "adapter_model.safetensors": "2c531e2397bab0a93845787a328a5a6d99c92bd12ca4e0fa8a3495f7d6c972ef"
+      }
+    },
+    "rl_70": {
+      "base_model": "Qwen/Qwen3-0.6B",
+      "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "completed": 106,
+      "validation_scenarios": 150,
+      "success_rate": 0.7066666666666667,
+      "sha256": {
+        "adapter_config.json": "3d235166dacc4e924ef58cbcb1c1319b3a3315f1016a81211d05fc864ef6a705",
+        "adapter_model.safetensors": "924e86a50a8371307876eea73e44731a4c25d341784b91c93897d65ad27ec091"
+      }
+    },
+    "rl_76": {
+      "base_model": "Qwen/Qwen3-0.6B",
+      "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "completed": 114,
+      "validation_scenarios": 150,
+      "success_rate": 0.76,
+      "sha256": {
+        "adapter_config.json": "7360b94f5c22a6f74f8949de3793cbec3cc9f94adfee557ab4ae85ddc3c454e1",
+        "adapter_model.safetensors": "d405e65694703f5706dfbbf0f4f424f9bb48a3e3bf78e9aa0935a9494fee5c36"
+      }
+    },
+    "rl_78": {
+      "base_model": "Qwen/Qwen3-0.6B",
+      "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "completed": 117,
+      "validation_scenarios": 150,
+      "success_rate": 0.78,
+      "sha256": {
+        "adapter_config.json": "70823460d99c373e8c9b2d4df7fc6f26ff5a3956b94ebab34de1ad872757d040",
+        "adapter_model.safetensors": "3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049"
+      }
+    },
+    "rl_control": {
+      "base_model": "Qwen/Qwen3-0.6B",
+      "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "completed": 115,
+      "validation_scenarios": 150,
+      "success_rate": 0.7666666666666667,
+      "sha256": {
+        "adapter_config.json": "0b36fc7029a6a87d28fff080c81d11835e4d8a3875bde61e590209cb130c1f67",
+        "adapter_model.safetensors": "6b44cdd214c5b44a117a39548cf96f81b23f8f1e7fa9ee8fda04c668c13c885f"
+      }
+    }
+  },
+  "curriculum_100_group_result": "not yet verified"
+}
