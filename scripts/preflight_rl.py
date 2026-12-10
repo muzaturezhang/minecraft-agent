@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import importlib.metadata
 import json
 import math
@@ -12,8 +13,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from rl.core import ROOT, create_run, digest, load_config, require_remote, run_context
-from rl.environment import ToolEnvironment, compact, load_scenarios, messages
+from rl.core import ROOT, adapter_identities, create_run, digest, load_config, require_remote, run_context
+from rl.environment import ToolEnvironment, compact, load_scenarios, messages, parse_call
 
 
 def static_checks(cfg):
@@ -58,31 +59,143 @@ def static_checks(cfg):
             'scope': 'software/rule checks only; no model is loaded or evaluated'}
 
 
+def mounted_adapter_sha256(policy, role, name, verify_source=False):
+    from peft import get_peft_model_state_dict
+    from safetensors.torch import load
+
+    state = get_peft_model_state_dict(policy.model, adapter_name=name, save_embedding_layers=False)
+    state = {key: value.detach().cpu().contiguous() for key, value in state.items()}
+    if not state:
+        raise RuntimeError(f'Missing mounted {role} adapter tensors')
+    source = policy.adapters[role]
+    if verify_source and source:
+        weights = Path(source['adapter_path']) / 'adapter_model.safetensors'
+        payload = weights.read_bytes()
+        if hashlib.sha256(payload).hexdigest() != source['adapter_sha256']:
+            raise RuntimeError(f'{role} adapter file changed during preflight: {weights}')
+        saved = load(payload)
+        if state.keys() != saved.keys():
+            raise RuntimeError(f'Mounted {role} adapter keys differ from {weights}')
+        # PEFT 0.15.2 copies the second adapter through the base layer's BF16
+        # dtype before upcasting it. Compare exact values after that conversion.
+        torch = policy.torch
+        bf16_reference = role == 'reference' and policy.model.get_input_embeddings().weight.dtype == torch.bfloat16
+        for key, tensor in state.items():
+            expected = saved[key]
+            if torch.equal(tensor, expected):
+                continue
+            if bf16_reference and torch.equal(tensor, expected.to(torch.bfloat16)):
+                continue
+            raise RuntimeError(f'Mounted {role} adapter tensor {key} differs from {weights}')
+    checksum = hashlib.sha256()
+    for key, tensor in sorted(state.items()):
+        checksum.update(json.dumps([key, str(tensor.dtype), list(tensor.shape)]).encode())
+        checksum.update(tensor.reshape(-1).view(policy.torch.uint8).numpy().tobytes())
+    return checksum.hexdigest()
+
+
+def check_model(policy, cfg, catalog, variant):
+    torch = policy.torch
+    if policy.model.active_adapter != 'default':
+        raise RuntimeError('Actor must be active before generation')
+    actor_before = mounted_adapter_sha256(policy, 'actor', 'default', verify_source=True)
+    reference_before = None
+    if policy.reference_adapter:
+        reference_before = mounted_adapter_sha256(policy, 'reference', policy.reference_adapter, verify_source=True)
+
+    # HF >=4.50 can override generic sampler defaults unless explicitly disabled.
+    generation = copy.deepcopy(policy.model.generation_config)
+    generation.temperature, generation.top_p, generation.top_k = 1.0, 1.0, 0
+    effective, _ = policy.model._prepare_generation_config(
+        generation, use_model_defaults=False, temperature=1.0, top_p=1.0, top_k=0)
+    if (effective.temperature, effective.top_p, effective.top_k) != (1.0, 1.0, 0):
+        raise RuntimeError('Effective sampler differs from the scored on-policy distribution')
+    scene = next(s for s in load_scenarios(ROOT / cfg['tasks_path'], 'train') if s['metadata']['difficulty'] == 'L0')
+    instruction = [scene['instruction'], *scene['language_variants']][variant]
+    env = ToolEnvironment(catalog, cfg['max_steps'], cfg['rewards'])
+    turn = policy.sample(messages(env.reset(scene, instruction)))
+    if not turn['completion_ids']:
+        raise RuntimeError('Actor produced no completion tokens')
+    if policy.adapters['actor'] and policy.adapters['actor']['expected_adapter_sha256']:
+        if turn['truncated']:
+            raise RuntimeError('Actor tool call did not end within the generation limit')
+        parse_call(turn['raw'])
+
+    reference_logprob = policy.log_prob_sum(turn, reference=True).item()
+    if not math.isfinite(reference_logprob):
+        raise RuntimeError('Nonfinite reference-policy score')
+    if policy.model.active_adapter != 'default':
+        raise RuntimeError('Actor was not restored after reference scoring')
+    sample_lp = policy.log_prob_sum(turn).item()
+    grad_lp = policy.log_prob_sum(turn, grad=True)
+    agreement = abs(grad_lp.item() - sample_lp)
+    if not math.isfinite(agreement) or agreement > .05:
+        raise RuntimeError(f'Train/eval scoring mismatch: {agreement}')
+
+    named_parameters = dict(policy.model.named_parameters())
+    trainable = [(name, p) for name, p in named_parameters.items() if p.requires_grad]
+    if not trainable or any('.default.' not in name for name, _ in trainable):
+        raise RuntimeError('Only the actor adapter may be trainable')
+    parameters = [p for _, p in trainable]
+    (-grad_lp / cfg['loss_normalizer']).backward()
+    norm = float(torch.nn.utils.clip_grad_norm_(parameters, cfg['max_grad_norm'], error_if_nonfinite=True))
+    if not math.isfinite(norm) or norm == 0:
+        raise RuntimeError('Gradient smoke has no finite nonzero actor gradient')
+    optimizer = torch.optim.AdamW(parameters, lr=cfg['learning_rate'], weight_decay=cfg['weight_decay'])
+    optimizer.step()
+    if mounted_adapter_sha256(policy, 'actor', 'default') == actor_before:
+        raise RuntimeError('Optimizer did not update the actor adapter')
+    reference_after = None
+    if policy.reference_adapter:
+        if any(p.grad is not None or p.requires_grad for name, p in named_parameters.items() if '.reference.' in name):
+            raise RuntimeError('The reference adapter must remain frozen and gradient-free')
+        reference_after = mounted_adapter_sha256(policy, 'reference', policy.reference_adapter, verify_source=True)
+        if reference_before != reference_after:
+            raise RuntimeError('The reference adapter changed in memory')
+    if policy.model.active_adapter != 'default':
+        raise RuntimeError('Actor must remain active after the model smoke check')
+    return {
+        'sampling': {'temperature': effective.temperature, 'top_p': effective.top_p,
+                     'top_k': effective.top_k, 'use_model_defaults': False},
+        'gradient_smoke': {
+            'nonzero_finite_gradient': True, 'actor_gradient_norm': norm, 'optimizer_changed_parameters': True,
+            'actor_active_after_smoke': True, 'raw_output': turn['raw'], 'generated_tokens': len(turn['completion_ids']),
+            'train_eval_logprob_difference': agreement, 'reference_logprob': reference_logprob,
+            'reference_logprob_finite': True,
+            'mounted_actor_matches_source': bool(policy.adapters['actor']),
+            'mounted_reference_matches_source': bool(policy.adapters['reference']),
+            'fixed_reference_unchanged': True if reference_before is not None else None,
+            'reference_gradients_empty': True if reference_before is not None else None,
+            'reference_tensor_sha256_before': reference_before,
+            'reference_tensor_sha256_after': reference_after,
+            'note': 'One in-memory optimizer step; no checkpoint is written',
+        },
+    }
+
+
 def remote_checks(cfg, model_smoke=False):
     require_remote()
     if not (3, 10) <= sys.version_info[:2] <= (3, 12):
         raise RuntimeError('Use Python 3.10–3.12 for the pinned dependency stack')
+    versions = {}
     for line in (ROOT / 'configs/requirements_rl.txt').read_text().splitlines():
         if not line or line.startswith('#'):
             continue
         package, wanted = line.split('==')
         found = importlib.metadata.version(package)
+        versions[package] = found
         if found.split('+')[0] != wanted:
             raise RuntimeError(f'{package} is {found}, expected {wanted}; use a separate environment')
     import torch
-    from transformers import AutoTokenizer
+    from rl.policy import Policy, load_tokenizer
     if not torch.cuda.is_available():
         raise RuntimeError('Remote CUDA GPU unavailable')
     random.seed(cfg['seed'])
     torch.manual_seed(cfg['seed'])
     torch.cuda.manual_seed_all(cfg['seed'])
-    tok = AutoTokenizer.from_pretrained(cfg['model_name'], revision=cfg.get('model_revision'),
-                                       trust_remote_code=False)
-    revision = tok.init_kwargs.get('_commit_hash')
-    if not revision:
-        from transformers import AutoConfig
-        revision = AutoConfig.from_pretrained(cfg['model_name'], revision=cfg.get('model_revision'),
-                                              trust_remote_code=False)._commit_hash
+    variant = cfg['validation'].get('instruction_variant', 0)
+    policy = Policy(cfg) if model_smoke else None
+    tok, revision = (policy.tokenizer, policy.tokenizer_revision) if policy else load_tokenizer(cfg)
     catalog = json.loads((ROOT / cfg['recipes_path']).read_text())
     lengths, checked = [], 0
     # Keep test locked. Audit both canonical histories and maximal-error histories
@@ -112,59 +225,16 @@ def remote_checks(cfg, model_smoke=False):
     if lengths[-1] > cfg['generation']['max_prompt_tokens']:
         raise RuntimeError(f'Max audited prompt={lengths[-1]} exceeds configured limit. '
                            'Increase the limit and rerun, without silently truncating observations.')
-    report = {'gpu': torch.cuda.get_device_name(), 'gpu_total_bytes': torch.cuda.get_device_properties(0).total_memory,
+    report = {'gpu': torch.cuda.get_device_name(),
+              'gpu_total_bytes': torch.cuda.get_device_properties(torch.cuda.current_device()).total_memory,
               'bf16_supported': torch.cuda.is_bf16_supported(), 'resolved_revision': revision,
+              'cuda_available': True, 'versions': versions, 'instruction_variant': variant,
+              'tokenizer_revision': revision,
               'tokenizer_prompt_checks': checked,
               'prompt_tokens': {'min': lengths[0], 'median': lengths[len(lengths)//2],
                                 'p95': lengths[int((len(lengths)-1)*.95)], 'max': lengths[-1]}}
-    if model_smoke:
-        from rl.policy import Policy
-        locked = {**cfg, 'model_revision': revision}
-        policy = Policy(locked)
-        # HF >=4.50 can override values equal to generic defaults with the
-        # model's temperature/top_p. The actor explicitly disables that fallback.
-        generation = copy.deepcopy(policy.model.generation_config)
-        generation.temperature, generation.top_p, generation.top_k = 1.0, 1.0, 0
-        effective, _ = policy.model._prepare_generation_config(generation, use_model_defaults=False,
-                                                               temperature=1.0, top_p=1.0, top_k=0)
-        if (effective.temperature, effective.top_p, effective.top_k) != (1.0, 1.0, 0):
-            raise RuntimeError('Effective sampler differs from the scored on-policy distribution')
-        report['sampling'] = {'temperature': effective.temperature, 'top_p': effective.top_p,
-                               'top_k': effective.top_k, 'use_model_defaults': False}
-        scene = next(s for s in load_scenarios(ROOT / cfg['tasks_path'], 'train') if s['metadata']['difficulty'] == 'L0')
-        env = ToolEnvironment(catalog, cfg['max_steps'], cfg['rewards'])
-        turn = policy.sample(messages(env.reset(scene)))
-        sample_lp = policy.log_prob_sum(turn).item()
-        grad_lp = policy.log_prob_sum(turn, grad=True)
-        agreement = abs(grad_lp.item() - sample_lp)
-        if agreement > .05:
-            raise RuntimeError(f'Train/eval scoring mismatch: {agreement}')
-        (-grad_lp / cfg['loss_normalizer']).backward()
-        parameters = [p for p in policy.model.parameters() if p.requires_grad]
-        norm = float(torch.nn.utils.clip_grad_norm_(parameters, cfg['max_grad_norm'], error_if_nonfinite=True))
-        if not math.isfinite(norm) or norm == 0:
-            raise RuntimeError('Gradient smoke has no finite nonzero LoRA gradient')
-        optimizer = torch.optim.AdamW(parameters, lr=cfg['learning_rate'])
-        previous = [p.detach().clone() for p in parameters]
-        fixed_reference = {name: p.detach().clone() for name, p in policy.model.named_parameters()
-                           if '.reference.' in name}
-        optimizer.step()
-        if not any(not torch.equal(p, old) for p, old in zip(parameters, previous)):
-            raise RuntimeError('Optimizer did not change LoRA parameters')
-        if any(not torch.equal(dict(policy.model.named_parameters())[name], old)
-               for name, old in fixed_reference.items()):
-            raise RuntimeError('The fixed initial-policy adapter was modified')
-        if cfg.get('initial_adapter') and not fixed_reference:
-            raise RuntimeError('Missing fixed initial-policy adapter')
-        # Exercise reference switching as well as actor backward/scoring.
-        reference_logprob = policy.log_prob_sum(turn, reference=True).item()
-        if not math.isfinite(reference_logprob):
-            raise RuntimeError('Nonfinite reference-policy score')
-        report['gradient_smoke'] = {'nonzero_finite_gradient': True, 'optimizer_changed_parameters': True,
-                                    'fixed_reference_unchanged': True,
-                                    'reference_logprob_finite': True,
-                                    'train_eval_logprob_difference': agreement, 'raw_output': turn['raw'],
-                                    'note': 'Configuration smoke only, not a trained model score'}
+    if policy:
+        report.update(check_model(policy, cfg, catalog, variant))
         report['model'] = policy.info()
         report['peak_cuda_bytes'] = torch.cuda.max_memory_allocated()
     return report
@@ -177,18 +247,15 @@ def main():
     parser.add_argument('--model-smoke', action='store_true', help='Remote only: weights, backward, optimizer check')
     args = parser.parse_args()
     cfg = load_config(args.config)
-    result = {'static': static_checks(cfg), 'context': run_context(cfg)}
+    adapters = adapter_identities(cfg)
+    result = {'adapters': adapters, 'static': static_checks(cfg), 'context': run_context(cfg)}
     if args.remote or args.model_smoke:
         result['remote'] = remote_checks(cfg, args.model_smoke)
         cfg = {**cfg, 'model_revision': result['remote']['resolved_revision']}
-    cfg = {**cfg, 'output_root': 'outputs/rl_preflight'}
-    run = create_run(cfg)
+    run = create_run({**cfg, 'output_root': 'outputs/rl_preflight'})
     (run / 'preflight.json').write_text(json.dumps(result, ensure_ascii=False, indent=2))
-    resolved = load_config(args.config)
-    if 'remote' in result:
-        resolved['model_revision'] = result['remote']['resolved_revision']
-    (run / 'resolved_config.json').write_text(json.dumps(resolved, indent=2))
-    print(json.dumps({'run_dir': str(run), 'static': result['static'],
+    (run / 'resolved_config.json').write_text(json.dumps(cfg, indent=2))
+    print(json.dumps({'run_dir': str(run), 'adapters': adapters, 'static': result['static'],
                       'remote': result.get('remote'),
                       'resolved_config': str(run / 'resolved_config.json')}, ensure_ascii=False, indent=2))
 

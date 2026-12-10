@@ -26,7 +26,8 @@ def warmup(cfg, updates=160, accumulation=4, learning_rate=2e-4):
     originals = {s['task_id']: s for s in json.loads((ROOT / cfg['tasks_path']).read_text())
                  if s['split'] == 'train'}
     catalog = json.loads((ROOT / cfg['recipes_path']).read_text())
-    policy = Policy({**cfg, 'initial_adapter': None})
+    policy = Policy({**cfg, 'actor_adapter': None, 'reference_adapter': None,
+                     'actor_adapter_sha256': None, 'reference_adapter_sha256': None})
     examples = []
     for scene in scenes:
         for instruction in [scene['instruction'], *scene['language_variants']]:
@@ -71,7 +72,9 @@ def warmup(cfg, updates=160, accumulation=4, learning_rate=2e-4):
         if update % 40 == 0 or update == updates:
             policy.save(run / f'adapter_{update}')
     rl_cfg = copy.deepcopy(cfg)
-    rl_cfg['initial_adapter'] = str(run / f'adapter_{updates}')
+    adapter = str(run / f'adapter_{updates}')
+    rl_cfg.update(actor_adapter=adapter, reference_adapter=adapter,
+                  actor_adapter_sha256=None, reference_adapter_sha256=None)
     (run / 'rl_config.json').write_text(json.dumps(rl_cfg, indent=2))
     print('RL_CONFIG=' + str(run / 'rl_config.json'), flush=True)
     return run

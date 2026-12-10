@@ -34,6 +34,9 @@ def load_config(path):
         raise ValueError('Invalid scene limit, KL coefficient or learning rate')
     if cfg['validation']['every_updates'] < 1 or cfg['validation']['scene_limit'] < 1:
         raise ValueError('Validation cadence and scene limit must be positive')
+    variant = cfg['validation'].get('instruction_variant', 0)
+    if type(variant) is not int or variant not in range(3):
+        raise ValueError('validation.instruction_variant must be 0, 1 or 2')
     if not cfg['curriculum'] or cfg['generation']['max_prompt_tokens'] < 1 or cfg['generation']['max_new_tokens'] < 1:
         raise ValueError('Missing curriculum or invalid context/generation length')
     if cfg['rewards']['success'] <= 0 or any(v < 0 for v in cfg['rewards'].values()):
@@ -99,6 +102,48 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def reference_adapter_path(cfg):
+    # Existing experiment configs used initial_adapter for the fixed reference.
+    return cfg.get('reference_adapter', cfg.get('initial_adapter'))
+
+
+def adapter_identities(cfg, adapter=None):
+    """Resolve the training roles and verify each selected local adapter."""
+    configured_actor = cfg.get('actor_adapter')
+    actor = adapter or configured_actor
+    reference = reference_adapter_path(cfg)
+    if reference and not actor:
+        raise ValueError('Set actor_adapter explicitly when using a reference adapter')
+
+    identities = {}
+    for role, path in (('actor', actor), ('reference', reference)):
+        expected = cfg.get(f'{role}_adapter_sha256')
+        if not path:
+            if expected is not None:
+                raise ValueError(f'{role} SHA256 requires an adapter path')
+            identities[role] = None
+            continue
+        directory = (ROOT / path).resolve()
+        if role == 'actor' and adapter and configured_actor:
+            # Resume and evaluation can explicitly select another checkpoint.
+            if directory != (ROOT / configured_actor).resolve():
+                expected = None
+        weights = directory / 'adapter_model.safetensors'
+        if not weights.is_file():
+            raise FileNotFoundError(f'{role} adapter weights not found: {weights}')
+        actual = digest(weights)
+        if expected is not None and actual != expected:
+            raise ValueError(f'{role} adapter SHA256 mismatch: {weights} (expected {expected}, got {actual})')
+        metadata = json.loads((directory / 'adapter_config.json').read_text(encoding='utf-8'))
+        if metadata['base_model_name_or_path'] != cfg['model_name']:
+            raise ValueError(f'{role} adapter base model mismatch: {directory}')
+        if metadata.get('revision') and metadata['revision'] != cfg.get('model_revision'):
+            raise ValueError(f'{role} adapter base revision mismatch: {directory}')
+        identities[role] = {'adapter_path': str(directory), 'adapter_sha256': actual,
+                            'expected_adapter_sha256': expected}
+    return identities
+
+
 def run_context(cfg):
     def git(*args):
         try:
@@ -110,8 +155,9 @@ def run_context(cfg):
     files += sorted((ROOT / 'src/rl').glob('*.py'))
     files += [ROOT / f'scripts/{name}.py' for name in ('train_rl', 'evaluate_rl', 'preflight_rl')]
     files += [ROOT / 'configs/requirements_rl.txt']
-    if cfg.get('initial_adapter'):
-        files += sorted(Path(cfg['initial_adapter']).glob('adapter*'))
+    reference = reference_adapter_path(cfg)
+    if reference:
+        files += sorted(Path(reference).glob('adapter*'))
     if cfg.get('recovery_pool_path'):
         files += [ROOT / cfg['recovery_pool_path']]
     if cfg.get('adaptive_curriculum_path'):

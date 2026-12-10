@@ -115,7 +115,7 @@ def train(cfg, resume=None, config_path=None):
         rng.setstate(saved['python_rng'])
         zero_signal, no_success = saved['zero_signal'], saved['no_success']
     adaptive = AdaptiveCurriculum(scenes, catalog, cfg, saved.get('adaptive_curriculum') if saved else None) if cfg.get('adaptive_curriculum_path') else None
-    policy = Policy(cfg, adapter=resume or cfg.get('actor_adapter'))
+    policy = Policy(cfg, adapter=resume)
     if start > cfg['updates']:
         raise ValueError('The checkpoint already reached the configured update count')
     optimizer = torch.optim.AdamW([p for p in policy.model.parameters() if p.requires_grad],

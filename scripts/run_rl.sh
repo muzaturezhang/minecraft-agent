@@ -15,6 +15,6 @@ case "$mode" in
   warmup) "$python_bin" scripts/warmup_rl.py --config "$cfg" ;;
   smoke) "$python_bin" scripts/train_rl.py --config "$cfg" --updates 2 ;;
   train) "$python_bin" scripts/train_rl.py --config "$cfg" ;;
-  baseline) "$python_bin" scripts/evaluate_rl.py --config "$cfg" --split valid --limit 30 ;;
+  baseline) "$python_bin" scripts/evaluate_rl.py --config "$cfg" --base-model --split valid --limit 30 ;;
   *) echo "Unknown mode: $mode" >&2; exit 2 ;;
 esac

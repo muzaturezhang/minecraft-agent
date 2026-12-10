@@ -76,7 +76,9 @@ export CFG="$(python -c 'import json; print(json.load(open("tmp/handoff_prefligh
 python scripts/evaluate_rl.py --config "$CFG" --adapter models/rl_78 --split valid --limit 0
 ```
 
-预检会检查冻结数据并做真实GPU生成、梯度和固定参考策略检查。完整重测应以117/150为对照；不同硬件可能有数值差异。若出现明显偏差，先核对基座revision、权重、精度、tokenizer、数据哈希、12步预算、greedy与variant 0。`evaluate_rl.py`必须显式指定`--adapter models/rl_78`；省略它会评价原基座。
+两份交接配置用 `actor_adapter`、`reference_adapter` 选择角色，并用各自的 `*_adapter_sha256` 固定权重。更换适配器时同时更新路径和预期 SHA256。真实 GPU 预检核对已挂载的张量、Actor 生成和梯度、Reference 打分及权重恒定。烟测只在内存中更新一次 Actor。完整重测应以 117/150 为对照，出现偏差时先核对基座 revision、权重、精度、tokenizer、数据哈希、12 步预算、greedy 与 variant 0。`evaluate_rl.py` 默认使用配置指定的 Actor。用 `--adapter` 评测其他 checkpoint，用 `--base-model` 评测原基座。
+
+旧配置的 `initial_adapter` 仍可指定 Reference，Actor 起点需用 `actor_adapter` 明确填写。PEFT 0.15.2 加载 BF16 基座上的 Reference 时会先经过 BF16 转换。预检按精确转换后的值核对这类张量，再比较烟测前后的内存张量 SHA256。磁盘权重仍按原始文件 SHA256 校验。
 
 ## 先做100组小实验
 
