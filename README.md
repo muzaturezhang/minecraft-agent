@@ -14,6 +14,10 @@ This repository contains trained Qwen3 LoRA adapters, reinforcement-learning cod
 
 The executor supports seven high-level calls: `navigate_to`, `collect_resource`, `retrieve_items`, `craft_item`, `smelt_item`, `equip_item` and `give_items`. The model observation adapter and full model-driven control loop are the next implementation stage. Trained PEFT adapters are in `models/`. Minecraft servers and installed third-party packages are not included.
 
+## Continue training from the 78% adapter
+
+Start with the [training handoff](docs/training_handoff.md) (Chinese): verified actor/reference hashes, new-server setup, baseline evaluation, two 100-group configurations, and candidate training directions. Use `models/rl_78` as actor and `models/sft_warmup` as the fixed KL reference.
+
 ## RL model and results
 
 The best verified adapter, `models/rl_78`, completes **117/150 validation tasks (78%)** with greedy decoding and a 12-call budget in the rule environment. Seven adapters cover warm-up and trained stages. `models/manifest.json` records hashes, `results/` includes validation episodes, and [RL training and evaluation](docs/rl_training.md) explains RLOO and loading commands.
