@@ -14,9 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     files = [ROOT / 'configs' / n for n in
              ('rl_rloo.json', 'requirements_rl.txt', 'remote_rl.example.env', 'recipe_catalog.json',
-              'pretrained_baselines.json', 'rl_full_train.json', 'rl_recovery.json', 'rl_stepwise.json', 'rl_recovery_local.json', 'rl_stepwise_control.json', 'rl_curriculum.json', 'rl_evaluate.json', 'multistep_v1.json')]
+              'pretrained_baselines.json', 'rl_full_train.json', 'rl_recovery.json', 'rl_stepwise.json', 'rl_recovery_local.json', 'rl_stepwise_control.json', 'rl_curriculum.json', 'rl_evaluate.json', 'multistep_v1.json', 'rl_handoff.json', 'rl_handoff_curriculum.json')]
     files += [ROOT / 'data/datasets/recovery_v1/pool.json']
     files += [ROOT / 'data/datasets/rl_curriculum_v1/pool.json']
+    for version in ('recovery_v2', 'rl_curriculum_v2'):
+        files += [ROOT / 'data/datasets' / version / name for name in ('pool.json', 'manifest.json')]
     files += sorted((ROOT / 'data/datasets/multistep_v1').glob('*.json'))
     files += sorted((ROOT / 'data/datasets/multistep_v1').glob('*.jsonl'))
     files += sorted((ROOT / 'src/rl').glob('*.py'))
@@ -24,9 +26,10 @@ def main():
     files += [ROOT / 'src/dataset' / n for n in ('__init__.py', 'world_model.py', 'scenario_generator.py')]
     files += [ROOT / 'scripts' / n for n in
               ('preflight_rl.py', 'warmup_rl.py', 'train_rl.py', 'evaluate_rl.py', 'run_rl.sh',
-               'prepare_pretrained.py', 'evaluate_pretrained.py', 'build_recovery_pool.py', 'build_rl_bundle.py', 'benchmark_rl_batching.py', 'build_rl_curriculum.py', 'run_rl_stage.py', 'check_rl_early.py')]
+               'prepare_pretrained.py', 'evaluate_pretrained.py', 'build_recovery_pool.py', 'build_rl_bundle.py', 'benchmark_rl_batching.py', 'build_rl_curriculum.py', 'derive_isolated_pools.py', 'audit_isolated_pools.py', 'run_rl_stage.py', 'check_rl_early.py')]
     files += [ROOT / 'tests/test_rl_environment.py', ROOT / 'tests/test_pretrained_baselines.py', ROOT / 'tests/test_recovery_training.py', ROOT / 'tests/test_stepwise_training.py', ROOT / 'tests/test_batched_scoring.py', ROOT / 'tests/test_conditional_recovery.py',
-              ROOT / 'tests/test_adaptive_curriculum.py', ROOT / 'tests/test_early_validation.py', ROOT / 'docs/rl_training.md']
+              ROOT / 'tests/test_adaptive_curriculum.py', ROOT / 'tests/test_early_validation.py',
+              ROOT / 'tests/test_composition_isolation.py', ROOT / 'docs/rl_training.md', ROOT / 'docs/training_handoff.md']
     run = ROOT / 'outputs/rl_bundle' / datetime.now(ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d_%H%M%S')
     run.mkdir(parents=True, exist_ok=False)
     archive = run / 'minecraft_agent_rl.zip'
@@ -35,7 +38,7 @@ def main():
         for file in files:
             if not file.is_file() or file.is_symlink():
                 raise ValueError(f'Not a regular source file: {file}')
-            rel = str(file.relative_to(ROOT))
+            rel = file.relative_to(ROOT).as_posix()
             data = file.read_bytes()
             hashes[rel] = hashlib.sha256(data).hexdigest()
             zipped.writestr('minecraft_agent_rl/' + rel, data)

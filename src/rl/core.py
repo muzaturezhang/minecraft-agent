@@ -159,9 +159,11 @@ def run_context(cfg):
     if reference:
         files += sorted(Path(reference).glob('adapter*'))
     if cfg.get('recovery_pool_path'):
-        files += [ROOT / cfg['recovery_pool_path']]
+        pool = ROOT / cfg['recovery_pool_path']
+        files += [pool, pool.with_name('manifest.json')] if pool.with_name('manifest.json').is_file() else [pool]
     if cfg.get('adaptive_curriculum_path'):
-        files += [ROOT / cfg['adaptive_curriculum_path']]
+        pool = ROOT / cfg['adaptive_curriculum_path']
+        files += [pool, pool.with_name('manifest.json')] if pool.with_name('manifest.json').is_file() else [pool]
     dirty = git('status', '--porcelain')
     deployment_file = ROOT / 'DEPLOYMENT_CONTEXT.json'
     deployment = json.loads(deployment_file.read_text()) if deployment_file.is_file() else None

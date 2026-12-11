@@ -1,46 +1,42 @@
 """Train-only adaptive sampling and reachable, progressively longer starts."""
 import copy
-import json
-from pathlib import Path
 
-from .core import digest
-from .environment import ToolEnvironment
-from .recovery import history_calls, restore, validated_record
+from .core import ROOT, digest
+from .isolation import IsolationViolation
+from .pool_artifacts import CURRICULUM_VERSION, isolation_for, read_pool
+from .recovery import history_calls, validate_pool_records, validated_record
 
 
 class AdaptiveCurriculum:
-    def __init__(self, scenes, catalog, cfg, saved=None):
-        data = json.loads(Path(cfg['adaptive_curriculum_path']).read_text())
-        if data['tasks_sha256'] != digest(cfg['tasks_path']):
+    def __init__(self, scenes, catalog, cfg, saved=None, isolation=None):
+        data, self.manifest = read_pool(cfg['adaptive_curriculum_path'], CURRICULUM_VERSION,
+                                       cfg.get('adaptive_curriculum_sha256'))
+        self.isolation = isolation or isolation_for(cfg)
+        if data['tasks_sha256'] != digest(ROOT / cfg['tasks_path']):
             raise ValueError('Curriculum task version mismatch')
-        if data['recipes_sha256'] != digest(cfg['recipes_path']) or data['max_steps'] != cfg['max_steps']:
+        if data['recipes_sha256'] != digest(ROOT / cfg['recipes_path']) or data['max_steps'] != cfg['max_steps']:
             raise ValueError('Curriculum rules/budget mismatch')
         self.original = list(scenes)
         self.scenes = {s['task_id']: s for s in scenes}
+        self.isolation.check_extra_scenes(data['extra_scenes'])
         for scene in data['extra_scenes']:
             if scene['split'] != 'train' or scene['task_id'] in self.scenes:
                 raise ValueError('Augmentation must contain distinct train scenarios')
             self.scenes[scene['task_id']] = scene
         self.catalog, self.cfg = catalog, cfg
-        self.bridges = data['bridges']
-        self.errors = copy.deepcopy(data['recovery_records'])
+        self.bridges = validate_pool_records(data['bridges'], self.scenes, catalog, cfg, self.isolation, bridge=True)
+        self.errors = validate_pool_records(data['recovery_records'], self.scenes, catalog, cfg, self.isolation)
         self.stats, self.last = {}, {}
         for tid, p in data['historical_success'].items():
-            if tid not in self.scenes:
+            if tid not in self.isolation.train_ids or tid not in self.scenes or not 0 <= p <= 1:
                 raise ValueError('Curriculum prior contains non-training scenario')
             self.stats[tid + ':full'] = [1 + 2 * p, 4.0]
-        for records in (self.bridges, self.errors):
-            for tid, rows in records.items():
-                if tid not in self.scenes:
-                    raise ValueError('Curriculum prefix contains non-training scenario')
-                for record in rows:
-                    restore(ToolEnvironment(catalog, cfg['max_steps'], cfg['rewards']),
-                            self.scenes[tid], self.scenes[tid]['instruction'], record)
         self.bridge_ids = sorted(self.bridges)
         if not self.bridge_ids:
             raise ValueError('Curriculum needs reachable bridge starts')
         if saved:
-            self.stats, self.last, self.errors = saved['stats'], saved['last'], saved['errors']
+            self.stats, self.last = saved['stats'], saved['last']
+            self.errors = validate_pool_records(saved['errors'], self.scenes, catalog, cfg, self.isolation)
 
     def snapshot(self):
         return {'stats': self.stats, 'last': self.last, 'errors': self.errors}
@@ -84,6 +80,10 @@ class AdaptiveCurriculum:
         return scene, copy.deepcopy(record), metadata
 
     def observe(self, scene, group, metadata):
+        tid = scene['task_id']
+        if scene['split'] != 'train' or tid not in self.scenes:
+            raise IsolationViolation(tid, 'current_policy_success', 'non_train')
+        scene = self.scenes[tid]
         key = scene['task_id'] + ':' + metadata['bucket']
         success, total = self.stats.get(key, [1.0, 2.0])
         # Finite memory lets the curriculum follow the changing current policy.
@@ -91,20 +91,34 @@ class AdaptiveCurriculum:
             success *= .8
             total *= .8
         self.stats[key] = [success + sum(e['success'] for e in group), total + len(group)]
-        for episode in group:
+        events = []
+        for index, episode in enumerate(group):
             if not episode['success']:
                 continue
             history = episode['history']
             error = next((i for i, h in enumerate(history) if h['status'] == 'error'), None)
             if error is None or error + 1 > self.cfg.get('branch_max_prefix', 6):
                 continue
-            calls = history_calls(history)
+            event = {'episode': index, 'task_id': tid, 'source': 'current_policy_success',
+                     'prefix_steps': error + 1}
             try:
+                calls = history_calls(history)
                 record = validated_record(scene, self.catalog, calls[:error + 1], calls[error + 1:],
-                                          self.cfg['max_steps'], 'current_policy_success', history[:error + 1])
-            except (ValueError, KeyError, TypeError):
+                                          self.cfg['max_steps'], event['source'], history[:error + 1],
+                                          isolation=self.isolation)
+            except IsolationViolation as exc:
+                events.append({**event, **exc.details, 'status': 'rejected'})
                 continue
-            rows = self.errors.setdefault(scene['task_id'], [])
+            except (ValueError, KeyError, TypeError) as exc:
+                events.append({**event, 'status': 'rejected', 'reason': 'invalid_replay', 'error': str(exc)})
+                continue
+            rows = self.errors.setdefault(tid, [])
+            event['history_sha256'] = record['history_sha256']
             if not any(r['history_sha256'] == record['history_sha256'] for r in rows):
                 rows.append(record)
+                events.append({**event, 'status': 'accepted',
+                               'evicted_history_sha256': [row['history_sha256'] for row in rows[:-3]]})
                 del rows[:-3]
+            else:
+                events.append({**event, 'status': 'duplicate'})
+        return events

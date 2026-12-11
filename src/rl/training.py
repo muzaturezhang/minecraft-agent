@@ -20,6 +20,8 @@ from .recovery import RecoveryPool, restore
 from .curriculum import AdaptiveCurriculum
 from .stepwise import branch_group, credit
 from .batching import length_batches, objective_items
+from .isolation import rollout_exposure
+from .pool_artifacts import isolation_for
 
 
 def rollout(policy, scene, catalog, cfg, instruction, greedy=False, ablation='none', recovery_record=None):
@@ -102,7 +104,8 @@ def train(cfg, resume=None, config_path=None):
     valid = stratified_subset(load_scenarios(ROOT / cfg['tasks_path'], 'valid'),
                               cfg['validation']['scene_limit'], random.Random(cfg['seed'] + 1))
     catalog = json.loads((ROOT / cfg['recipes_path']).read_text())
-    recovery = RecoveryPool(ROOT / cfg['recovery_pool_path'], scenes, catalog, cfg) if cfg.get('recovery_pool_path') else None
+    isolation = isolation_for(cfg)
+    recovery = RecoveryPool(ROOT / cfg['recovery_pool_path'], scenes, catalog, cfg, isolation) if cfg.get('recovery_pool_path') else None
     start, best_success, zero_signal, no_success = 1, -1.0, 0, 0
     saved = None
     if resume:
@@ -114,7 +117,8 @@ def train(cfg, resume=None, config_path=None):
         start, best_success = saved['update'] + 1, saved['best_success']
         rng.setstate(saved['python_rng'])
         zero_signal, no_success = saved['zero_signal'], saved['no_success']
-    adaptive = AdaptiveCurriculum(scenes, catalog, cfg, saved.get('adaptive_curriculum') if saved else None) if cfg.get('adaptive_curriculum_path') else None
+    adaptive = AdaptiveCurriculum(scenes, catalog, cfg, saved.get('adaptive_curriculum') if saved else None,
+                                  isolation=isolation) if cfg.get('adaptive_curriculum_path') else None
     policy = Policy(cfg, adapter=resume)
     if start > cfg['updates']:
         raise ValueError('The checkpoint already reached the configured update count')
@@ -171,8 +175,7 @@ def train(cfg, resume=None, config_path=None):
             # Same scene and same wording for all members of a group.
             recovery_record = curriculum_record if adaptive else (recovery.choose(scene, update) if recovery else None)
             group = rollout_group(policy, scene, catalog, cfg, instruction, recovery_record)
-            if adaptive:
-                adaptive.observe(scene, group, curriculum_info)
+            persistence = adaptive.observe(scene, group, curriculum_info) if adaptive else []
             stepwise = cfg.get('credit_assignment') in {'stepwise_branch','recovery_local'}
             local, anchor = branch_group(policy, group, cfg, rng) if stepwise else ([], None)
             rollout_seconds = time.monotonic() - tick
@@ -190,6 +193,7 @@ def train(cfg, resume=None, config_path=None):
             backward_tick = time.monotonic()
             optimizer.zero_grad(set_to_none=True)
             loss_value, grad_norm = 0.0, 0.0
+            items = []
             if signal:
                 items = objective_items(group, coefficients, local, local_coefficients,
                                         cfg.get('branch_weight',.5),
@@ -247,8 +251,11 @@ def train(cfg, resume=None, config_path=None):
             with (run / 'metrics.jsonl').open('a') as f:
                 f.write(json.dumps(metrics, ensure_ascii=False) + '\n')
             with (run / 'rollouts.jsonl').open('a') as f:
+                exposure = rollout_exposure(isolation, group, local, items, persistence)
                 f.write(json.dumps({'update': update, 'task_id': scene['task_id'],
                                     'recovery_prefix': recovery_record,
+                                    'curriculum_sampling': curriculum_info,
+                                    'composition_exposure': exposure,
                                     'instruction': instruction, 'advantages': adv,
                                     'branch_anchor': anchor, 'branch_scores': local_scores,
                                     'branch_episodes': [{k:v for k,v in e.items() if k!='turns'} for e in local],

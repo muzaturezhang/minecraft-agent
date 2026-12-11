@@ -15,6 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from rl.core import ROOT, adapter_identities, create_run, digest, load_config, require_remote, run_context
 from rl.environment import ToolEnvironment, compact, load_scenarios, messages, parse_call
+from rl.curriculum import AdaptiveCurriculum
+from rl.pool_artifacts import isolation_for
+from rl.recovery import RecoveryPool
 
 
 def static_checks(cfg):
@@ -53,7 +56,24 @@ def static_checks(cfg):
     for stage in cfg['curriculum']:
         if not any(s['split'] == 'train' and s['metadata']['difficulty'] in stage['difficulties'] for s in tasks):
             raise ValueError('Empty curriculum stage')
-    return {'scenario_counts': counts, 'reference_replays_passed': replayed,
+    pools = {}
+    if cfg.get('recovery_pool_path') or cfg.get('adaptive_curriculum_path'):
+        train = [scene for scene in tasks if scene['split'] == 'train']
+        isolation = isolation_for(cfg)
+        if cfg.get('recovery_pool_path'):
+            recovery = RecoveryPool(cfg['recovery_pool_path'], train, catalog, cfg, isolation)
+            pools['recovery'] = {**recovery.manifest,
+                                 'prefix_replays_passed': sum(map(len, recovery.records.values()))}
+        if cfg.get('adaptive_curriculum_path'):
+            curriculum = AdaptiveCurriculum(train, catalog, cfg, isolation=isolation)
+            pools['curriculum'] = {**curriculum.manifest,
+                                   'error_replays_passed': sum(map(len, curriculum.errors.values())),
+                                   'bridge_replays_passed': sum(map(len, curriculum.bridges.values()))}
+        for pool in pools.values():
+            pool['isolation_verified'] = {'all': 0, 'success': 0}
+            # Detailed rejected records belong to the build manifest, not console output.
+            pool['summary'] = {key: value for key, value in pool['summary'].items() if key != 'rejections'}
+    return {'scenario_counts': counts, 'reference_replays_passed': replayed, 'pools': pools,
             'max_steps': cfg['max_steps'], 'frozen_data_changed': False,
             'frozen_files_hash_verified': len(manifest['sha256']),
             'scope': 'software/rule checks only; no model is loaded or evaluated'}
