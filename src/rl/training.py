@@ -35,7 +35,8 @@ def rollout(policy, scene, catalog, cfg, instruction, greedy=False, ablation='no
         turns.append(turn)
         infos.append(info)
     return {'turns': turns, 'reward': env.total_reward, 'success': env.success,
-            'steps': len(turns), 'infos': infos, 'history': env.history}
+            'steps': len(turns), 'infos': infos, 'history': env.history,
+            'generated_tokens': sum(len(t.get('completion_ids') or []) for t in turns)}
 
 
 def rollout_group(policy, scene, catalog, cfg, instruction, recovery_record=None):
@@ -166,6 +167,7 @@ def train(cfg, resume=None, config_path=None):
                     'source_sha256': context['sha256']}, directory / 'training_state.pt')
 
     print(f'RUN_DIR={run}', flush=True)
+    pause_file = os.environ.get('MC_PAUSE_FILE')
     try:
         for update in range(start, cfg['updates'] + 1):
             tick = time.monotonic()
@@ -264,6 +266,19 @@ def train(cfg, resume=None, config_path=None):
             print(json.dumps(metrics), flush=True)
             if update % cfg['checkpoint_every_updates'] == 0 or update == cfg['updates']:
                 checkpoint(f'checkpoint_{update}', update)
+            # Safe group-boundary pause: persist full state, acknowledge, exit cleanly.
+            if pause_file and update < cfg['updates'] and Path(pause_file).exists():
+                checkpoint(f'checkpoint_pause_{update}', update)
+                try:
+                    request = json.loads(Path(pause_file).read_text())
+                except (OSError, ValueError):
+                    request = {'reason': 'unreadable pause request'}
+                (run / 'pause_state.json').write_text(json.dumps(
+                    {'update': update, 'checkpoint': f'checkpoint_pause_{update}',
+                     'request': request}, ensure_ascii=False, indent=2))
+                print(json.dumps({'event': 'paused_at_group_boundary', 'update': update}),
+                      flush=True)
+                return run
             if update % cfg['validation']['every_updates'] == 0:
                 # Isolate validation RNG from subsequent training samples/generation.
                 cuda_rng, cpu_rng = torch.cuda.get_rng_state_all(), torch.get_rng_state()
