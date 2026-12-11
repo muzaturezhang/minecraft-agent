@@ -67,5 +67,6 @@
   "credit_assignment": "recovery_local",
   "branch_weight": 0.5,
   "branch_max_prefix": 6,
-  "adaptive_curriculum_path": "data/datasets/rl_curriculum_v1/pool.json"
+  "adaptive_curriculum_path": "data/datasets/rl_curriculum_v2/pool.json",
+  "adaptive_curriculum_sha256": "491fa6590bdfd52fbe46043da1ca6755e19592a52bc9d9f2da7d2fe0f30b5c44"
 }

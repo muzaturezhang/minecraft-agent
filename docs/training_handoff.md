@@ -10,8 +10,8 @@
 | `models/sft_warmup/` | 固定KL参考策略，训练期间保持不变 |
 | `models/manifest.json` | 各阶段权重哈希、基座版本和验证成绩 |
 | `data/datasets/multistep_v1/` | 原始1,000 train / 150 valid / 250 test及配方 |
-| `data/datasets/recovery_v1/pool.json` | 可恢复错误历史起点 |
-| `data/datasets/rl_curriculum_v1/pool.json` | 额外600个训练场景和2,712个中间起点 |
+| `data/datasets/recovery_v2/pool.json` | 通过保留组合隔离的错误起点 |
+| `data/datasets/rl_curriculum_v2/pool.json` | 600 个额外训练场景、2,712 个 Bridge 前缀和经过隔离的错误起点 |
 | `configs/rl_handoff.json` | 从78%开始，现有条件恢复算法续训100组的对照配置 |
 | `configs/rl_handoff_curriculum.json` | 从同78%开始，难例课程100组试验配置 |
 
@@ -82,7 +82,9 @@ python scripts/evaluate_rl.py --config "$CFG" --adapter models/rl_78 --split val
 
 ## 先做100组小实验
 
-A对照配置沿用现有条件恢复方法，500/500错误与原始起点比例仍为50%，但本轮只抽取100个主组，不是完整覆盖1,000场景。B配置使用已有难例课程，100组期间主要练剩余1步的桥接起点。两种配置分别重新从78%权重开始，新建优化器；主组G=4，局部分支会产生额外调用。
+A 对照沿用条件恢复，在 1,000 个训练场景中选 500 个错误起点候选场景。前 100 个主组按 seed 洗牌后的固定顺序取样，实际错误起点数受新版池影响。B 沿用难例课程，100 组内 Bridge 的阶段固定为 1。其抽样权重会随实际训练表现更新。两组都从 78% 权重新建优化器，主组 G=4，局部分支产生额外调用。
+
+v2 逐条回放并筛选已发布的 v1，原始 rollout 与 metrics 只保留了来源哈希。两个池的 `manifest.json` 记录父级 SHA256、隔离协议及拒绝明细。加载和预检都会核对来源、池哈希并重新回放前缀。正式运行的 `rollouts.jsonl` 记录实际抽样来源、主组和局部分支的组合命中、参与 objective 的动作以及尝试持久化的结果。普通在线探索允许自然产生保留组合，日志可用来核查暴露，冻结数据隔离的结论仅覆盖数据与持久化前缀。
 
 先完成A；随后对B独立预检，使用B的resolved_config启动另一个运行：
 

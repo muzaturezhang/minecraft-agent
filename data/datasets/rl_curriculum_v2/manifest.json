@@ -1,0 +1,2813 @@
+{
+  "version": "rl_curriculum_v2",
+  "isolation_protocol": "composition-holdout-v1",
+  "pool_sha256": "491fa6590bdfd52fbe46043da1ca6755e19592a52bc9d9f2da7d2fe0f30b5c44",
+  "build_code_commit": "f06db8dd40f45c146cd8d91941b2e7f856d20c2d",
+  "sources": [
+    {
+      "path": "data/datasets/rl_curriculum_v1/pool.json",
+      "sha256": "56f597deaca4a8b21c7c1c57da1895e7fd3f28909d82762e7add0e8688e9dcb2",
+      "required": true
+    },
+    {
+      "path": "data/datasets/recovery_v1/pool.json",
+      "sha256": "b49133995b2be55600d0c831757bd0e64e30fe651abc0736ec63d7232a935d3f",
+      "required": true
+    },
+    {
+      "path": "configs/multistep_v1.json",
+      "sha256": "69a133ad77117d14b3b3188e057d25264a45f32548cb4f99d0fc84dbb667d5bb",
+      "required": true
+    },
+    {
+      "path": "data/datasets/multistep_v1/tasks.json",
+      "sha256": "0348ae3722b16753ed16aa2f4d879ca2082865858b6fa32abef4fd87d961a4c7",
+      "required": true
+    },
+    {
+      "path": "data/datasets/multistep_v1/recipe_catalog.json",
+      "sha256": "1a5274e77e91602cbfbc72eed6c020ed074e73f13452f5422d846fc9e24d2c7d",
+      "required": true
+    },
+    {
+      "path": "data/datasets/multistep_v1/config.json",
+      "sha256": "1e02f45603fa26a1aa149588e92c2e2f50435d791103cd37f00b0e2420867c3e",
+      "required": true
+    }
+  ],
+  "parameters": {
+    "method": "replayed_and_filtered_published_v1",
+    "max_steps": 12,
+    "views": [
+      "all",
+      "success"
+    ],
+    "reject_rule": "either_view_contains_reserved_contiguous_segment",
+    "augmentation_seed": 20261123,
+    "augmentation_count": 600,
+    "reconstructed_attempts": 3424
+  },
+  "summary": {
+    "errors": {
+      "before": {
+        "records": 1481,
+        "scenes": 917,
+        "by_difficulty": {
+          "L2": 565,
+          "L1": 720,
+          "L0": 196
+        },
+        "scene_count_by_difficulty": {
+          "L2": 400,
+          "L1": 400,
+          "L0": 117
+        },
+        "by_category": {
+          "C": 596,
+          "E": 150,
+          "A": 255,
+          "B": 374,
+          "D": 106
+        },
+        "by_source": {
+          "model_success": 1221,
+          "reference_error_injection": 260
+        },
+        "by_witness_steps": {
+          "1": 146,
+          "2": 170,
+          "3": 171,
+          "4": 199,
+          "5": 210,
+          "6": 194,
+          "7": 131,
+          "8": 98,
+          "9": 76,
+          "10": 62,
+          "11": 24
+        }
+      },
+      "retained": {
+        "records": 1375,
+        "scenes": 890,
+        "by_difficulty": {
+          "L2": 527,
+          "L1": 664,
+          "L0": 184
+        },
+        "scene_count_by_difficulty": {
+          "L2": 390,
+          "L1": 389,
+          "L0": 111
+        },
+        "by_category": {
+          "C": 541,
+          "E": 141,
+          "A": 243,
+          "B": 348,
+          "D": 102
+        },
+        "by_source": {
+          "model_success": 1115,
+          "reference_error_injection": 260
+        },
+        "by_witness_steps": {
+          "1": 132,
+          "2": 153,
+          "3": 159,
+          "4": 185,
+          "5": 199,
+          "6": 182,
+          "7": 120,
+          "8": 92,
+          "9": 72,
+          "10": 57,
+          "11": 24
+        }
+      },
+      "replay_passed_before": 1481,
+      "retained_replay_passed": 1375,
+      "rejected_count": 106,
+      "rejected_by_reason": {
+        "reserved_composition": 106
+      }
+    },
+    "bridges": {
+      "before": {
+        "records": 2712,
+        "scenes": 1400,
+        "by_difficulty": {
+          "L1": 1221,
+          "L2": 1491
+        },
+        "scene_count_by_difficulty": {
+          "L1": 903,
+          "L2": 497
+        },
+        "by_category": {
+          "A": 222,
+          "B": 639,
+          "C": 897,
+          "D": 452,
+          "E": 502
+        },
+        "by_source": {
+          "train_reference_prefix": 2712
+        },
+        "by_witness_steps": {
+          "1": 1400,
+          "2": 815,
+          "3": 497
+        }
+      },
+      "retained": {
+        "records": 2712,
+        "scenes": 1400,
+        "by_difficulty": {
+          "L1": 1221,
+          "L2": 1491
+        },
+        "scene_count_by_difficulty": {
+          "L1": 903,
+          "L2": 497
+        },
+        "by_category": {
+          "A": 222,
+          "B": 639,
+          "C": 897,
+          "D": 452,
+          "E": 502
+        },
+        "by_source": {
+          "train_reference_prefix": 2712
+        },
+        "by_witness_steps": {
+          "1": 1400,
+          "2": 815,
+          "3": 497
+        }
+      },
+      "replay_passed_before": 2712,
+      "retained_replay_passed": 2712,
+      "rejected_count": 0,
+      "rejected_by_reason": {}
+    },
+    "extra_scenes_verified": 600,
+    "historical_prior_scenes": 1000,
+    "historical_hashes": {
+      "source_rollouts_sha256": "832ee3202092609199a5ca3848cf0a1bcd0e263b5f65ba803b1830aff10e01ad",
+      "source_metrics_sha256": "e5e7f07b6d50cfb6e76828cb69c0d3950a8eae578a89c8da265e7b2f4592628e",
+      "source_recovery_sha256": "b49133995b2be55600d0c831757bd0e64e30fe651abc0736ec63d7232a935d3f"
+    },
+    "rejections": [
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_012",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "d1250c4e9c9128cc07282ec10eb01c6d16ee2c22c586fec72b4468f3bfea794b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_026",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "38126be9654f7ed9e1e926dc512132a3cf60c2068b382802123f92913463b0d9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_cobblestone_L0_006",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "1170e627ffd3d427dc48869e847ad4d2049b51e8028cafd2af0ff524b27a672f"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_raw_iron_L1_014",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "fcf243a447de6ffcedcb2b0c684455493c414ddb1984325189b01ef3c6a96497"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_pickaxe_L2_014",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "c5c45d83b1f96d1309c2280ead349b4c42ef0d910a417076cc8463561e4244bf"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_021",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "09e7b64a6de28503ae3f22652ad2224f95ffdf85895a93238cae705471d0d124"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_021",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "67478da84519c8cdacbf0adae1a48c4faf7d86f0a2832c8d04125e0384f470a5"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_stone_axe_L1_000",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "52199a574a09d248861f435e4d12113d9ef71444936d4a46dee34c37e9c621cb"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_005",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "1f1a0ad426037a780d78583b11c3a2d889dca7ccda1de08ba169fccb93662662"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_005",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 2,
+        "history_sha256": "d1250c4e9c9128cc07282ec10eb01c6d16ee2c22c586fec72b4468f3bfea794b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_003",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "b5a8bf2d433814d0ad799f214a24d80da8b7be4c4d1d1c5bb271c4bee71925f4"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_016",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "aec8ce0c2b144e293cbfcb136aaea3ba17665fa10fd759ab5987c8813a0219e1"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_oak_log_L0_047",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "2731a84e37c8fb8a948e097b0e5309fd43bf837dc1caf2de6911fff3726c35e1"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L1_019",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "039e30e4f88a6d9069053714f8ab0551d1c0ad128693acb8d091240d33fd2f89"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L2_025",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"collect_resource\",{\"resource\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "ca40c48cb22872da5714f1e2a118a4de250880a59391a14da120d280040b4622"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_014",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "38126be9654f7ed9e1e926dc512132a3cf60c2068b382802123f92913463b0d9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_032",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "3aca9dee6e3e5f94c76df3b3ffb3ed6118e9724f368d15258db0949f7c629c30"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_pickaxe_L2_020",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "ba1ea2b981740e505f7eb135898457c7c337f4d4e2202b00de0a76d7b60ce73d"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L1_010",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 2,
+        "history_sha256": "e0e78a0c5992847e27bc218aef83bc1dde4e2cab8a550860a06e43d5d9d1541f"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L1_011",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "38126be9654f7ed9e1e926dc512132a3cf60c2068b382802123f92913463b0d9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_stone_pickaxe_L1_003",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "1be976e93bd3c9baa2c73a785f8affff461a860d45d1bd23d5555090167d3600"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_015",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "5cec822f3ee0fab8dd03ecdb69ac5495710d57a83755bdbecb88e0d734ca324b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_crafting_table_L0_012",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "718c6e11f3f5d5c28a14142cab79217a1f6f9e3a9720f23874df9bbf5851c89e"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_019",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "f49ab8da259a65220e4878728652c86b5e6ddeadffd4ec9271fce6f78767a13a"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_019",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "08d273bdbcd284c78ebee3d939827bea683bdc1be815b2eaf7e726d64cbe849a"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_018",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "062c8fa162ab760ca1316ea79e74aac4de98281e485694de88b6671ca30d27f1"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_010",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 2,
+        "history_sha256": "d1250c4e9c9128cc07282ec10eb01c6d16ee2c22c586fec72b4468f3bfea794b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_oak_planks_L1_013",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "eec6e838a692100c334d78f1c0ee943f758ddfa3b25597b79855eafc730354eb"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_003",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "c82a92532c0dd291e8608a62ca8612c4fb572215c2ac885f6674068e5d99048b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L1_014",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "039e30e4f88a6d9069053714f8ab0551d1c0ad128693acb8d091240d33fd2f89"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_032",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "4a43b7bb16ba31c8a78e9acd7d8378e2eb65a2f116bf5760a60b10696bc06f3a"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_018",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "26ad6810cdef816e12bebc4d7d83bca5eee82510c5adc99b1e3627fca29d9d73"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_coal_L1_004",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "da6bbee3ebc3a6d249b22013abd041b0e855cc439a4dc6a770bda96986aaf78c"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_oak_planks_L0_028",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "fda869193aa19805a20492801fdbc0ef5fd0bd454c394d044031414baf448c36"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L1_016",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "b5a8bf2d433814d0ad799f214a24d80da8b7be4c4d1d1c5bb271c4bee71925f4"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_oak_planks_L0_012",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "396a7074859e5509702613c5750788d02a9c9e833ef97a9e7de2e4563e94e917"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_coal_L2_002",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "cfc6678b47e246e9973e13f23b62d1d735f1c6441d7abbcfb196a3fe995aac15"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_026",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "92b542d463beaf13f600491acfc4626692f6366d8e8995c54302aeaab4746697"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_cobblestone_L0_002",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "c8179245d9113927e297d934008ffdb9c8f3eeed4a8ec4c51defa7ac842b4ea2"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L0_001",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "f62525bec44e96258881240fc1a6ad51a0766b3ea746f6426a8619fe38178028"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_stone_pickaxe_L1_001",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "4c099ac962dde17438a0cfa8afd53d92e6c685fc19bbeb9813cf889d7e462e7b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_oak_log_L0_006",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "f2143bf90db52bcdbbd726a8ea2b97598b784a8ec54d9fe081fe68b0913a3122"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_pickaxe_L1_022",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "ba1ea2b981740e505f7eb135898457c7c337f4d4e2202b00de0a76d7b60ce73d"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_oak_planks_L0_007",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "f1cbf9be4f972bed63bba8b078d1d7a39a83e8289db77e48a34d4d217b4ee476"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L1_007",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 2,
+        "history_sha256": "87568a9e73993fd7c5c6346a811843da3654275b05dc0b52e3767af14c7eec07"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L2_024",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "8ee06135df072452c2bfe4f5d092ae82f2caf348d3206b8422ee0ad0f48ab1d2"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L2_024",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "93452cc3b4a742f34a43b09fd31a9da230195bc26f35c57856dfa27203c2811b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_002",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "4d20e49d7149c275bb5125f3039eecb8f2154ec1577f44e9e8152deaab102f23"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_002",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 2,
+        "history_sha256": "2d55d3004d81c6f82f85a8ab754f05f76de5154346573ce12de634dc5c60aa07"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_raw_iron_L2_004",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "47d272e76e258986e2f39e487c805687ae2d7b8d90e583940a06bd0e26ef86e0"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L2_015",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "0932c14552b5f53fe1546271e1f10f638f62b3959416a57c10deb5e673fe69c4"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_031",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                4,
+                5
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "d67ca9eeace5d95f24d215ae379fd2a38fa1819e59ef5d08c59f5c0c634762e4"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_021",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "231c7810f82d31ff51432568eeed53973cda30161d53554108469b508b73d486"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_021",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "5b196d5a180ddef6750d2fb5331b931b852958a194a547ef3f164d4036851c84"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L2_009",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "039e30e4f88a6d9069053714f8ab0551d1c0ad128693acb8d091240d33fd2f89"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L1_017",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "1a3b9ea3cf009d3e5ca95098939bf7e177d8d456cbcaecca449b24c3dfd16f08"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_020",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "e1347517a41dc84a2f0957b387125d136b30dfd09a1c4bf260ff81a652026422"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_011",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "3a916967522e89a5f99d04ac2f981c0e0a2e029459f3b5122cd9a7ae36e7d2de"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_oak_planks_L0_014",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "8aa3b2550377669f21be30ebc011c74a76af7e83e4e00d513de48774cb415148"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_006",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                4,
+                5
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "30a5d1f77373171c2ef0d059f8a9c8f03f50a7a57a0a0ec9e1b0d4667f017991"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L1_015",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "1dceefe52ab01d3e50ddb796339eadbeff3e6c2f84a5b7d56b96e2d3af50490c"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L1_015",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"collect_resource\",{\"resource\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "61ed412b8969e59ccb6f2f6b873d22c703d5604d042b3b0d324428b06b75acb4"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_017",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "f74b824d2b95c4f7333c6738a365192d36b73f49fd0616b88fbb2dfde0cf9bfb"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_stone_axe_L2_003",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "331ab8bdb990c024571d3807c92ba246f293f87819415f36138b394cfb0492f1"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_023",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "d1250c4e9c9128cc07282ec10eb01c6d16ee2c22c586fec72b4468f3bfea794b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_023",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "48ca04daec4733395ce93b32859d09200c3becd1d15d67396534cea8ecad126e"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_004",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "38126be9654f7ed9e1e926dc512132a3cf60c2068b382802123f92913463b0d9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_029",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "b544e06301d6170a108ba68e24c9fc332a1e699c3524d85c9ec99408e1c8d6de"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_029",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "983d35e47115363bb2d9d9936461f0d3ba7d7be6b9181e6905b4e0b8cd038130"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_029",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "38e6fabc6303a8116e1a9df9f9d8c89b25b8e78e7cab1e348893d3c254b4a4c9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_pickaxe_L1_012",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "e8607b3067b65885d802cae68dd1833e4026ccd0b04712515ced8cf14847bb0d"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_pickaxe_L1_012",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "82a82e923be0bac24259ff87bef353eaa0f51de7d9676977bcc8c75b5d60beb1"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_pickaxe_L2_018",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "3434fc5adb1bc4958c4937b62b6bb81f0a496f33c348d85cf6d212a1c98a7eb9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_009",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "36677ed655fb54c17178fbdbe388aefc311f6c4b677c8415a027b0a78b055b0b"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_wooden_pickaxe_L2_004",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "72bae59c4af1a264df90e5eee16b5200e0c3b0c777514d08d204c5b275d0b0c6"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L1_003",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "0d8ecdf810f2d74e3b84593fe181b8f68388c24dfda4a474941237ca1e6669df"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L2_026",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"collect_resource\",{\"resource\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "5d0051848d3b3b5a5816489b2edaa9629a12b13aa446e89fb2765221ed02a047"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L2_026",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "33ae02b3851f1108877c027e9fc71eb5a7b4a6f12900cea3f0987eeb8660f71f"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_cobblestone_L1_007",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                4,
+                5
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "1f66e49f72e43e74beb244c1b8178c01c55d318066a2470affd3f337e6edb10a"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_cobblestone_L1_007",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "4922454d953ab3b9c42db0f1f8cad8c4bdfda1bd79aa2283532fc02957bee7fd"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_oak_planks_L0_023",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "469762a818caf8c9b77dc3f0b10ff62116285875c90b2969698d9f13ee792e32"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_wooden_pickaxe_L1_002",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "1274bebea9db6fad20182ef40947089a0331b714582ba963f19e2afb03c9e696"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_wooden_pickaxe_L1_002",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "d91ff6884cfa9e730a3480e0089a68573faedddba321c00d3e2145ad8c6f77cb"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_022",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "48ca04daec4733395ce93b32859d09200c3becd1d15d67396534cea8ecad126e"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_D_iron_ingot_L1_003",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"raw_iron\"}],[\"smelt_item\",{\"fuel\":\"coal\",\"input\":\"raw_iron\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "687964684a8f9d32dfccc3fd94b2b14e322c60a70e2c461120780961dd15146e"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_iron_pickaxe_L1_015",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"iron_pickaxe\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 1,
+        "history_sha256": "055470ac395536be736c32f2852254213be9d9015f112d154132ea228acb4ee6"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L1_018",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "c95f81caa4e550fa29fd6e77d6e77cd6e94adbc499959471684bbef91a7c93bf"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_005",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "7ff523628c8cedada54d4185dbd8dd691eaa96b13ad263e694ab0233345eff6a"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_stone_pickaxe_L2_006",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "f598d5b82ec67084b3716ff860b1b1fa23509153b95bbcea0c705703953356e1"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L2_027",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_pickaxe\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "412d4a337acff517ce084ba39d3b1caa953eab8f61c462a24fe6e4998cea9d94"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_D_cooked_beef_L2_019",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"raw_beef\"}],[\"smelt_item\",{\"fuel\":\"coal\",\"input\":\"raw_beef\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "9b616d1e278bb71e7dfb45976c71fdf17cbf12a24ae2c35148a754c309174617"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_oak_planks_L0_000",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "b91d9a850d613610b706f8a052f44e7b5f742cfbec33e291dbf0d7252fa78b85"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_022",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "97fd30fb7e51b8a23350205a5dcac235fbc498d0640b2f7d1b3c179da8205362"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_stone_axe_L1_021",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"collect_resource\",{\"resource\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_axe\"}]]",
+              "history_steps": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "d28af009a0a8a9f2633e2be0ad8327652a058b85bca0170d648b92976e761e19"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_009",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "6f6a660b4ef5a1cf024ad374966c530904202038053d91fd4621adf22637b0a9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_009",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "85607138d903d2a35cf6ad98be07609fab36d47862482d797fd27dd90d057586"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_B_stick_L1_002",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "d9d392613642fec9256f0b998bde1694c817490d8e04c2b977981a851c8c620a"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_E_wooden_axe_L1_004",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"stone_pickaxe\"}]]",
+              "history_steps": [
+                5,
+                6
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "08feaceceaf154b75b6c77e87fe6499ca592e4537d16f502ac42e12bf2379709"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_D_iron_ingot_L2_010",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"raw_iron\"}],[\"smelt_item\",{\"fuel\":\"coal\",\"input\":\"raw_iron\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "cf64f8c7f5ee86f68da50833a73b16a1fe9f90e11870628e27854abec7cffb98"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_D_cooked_beef_L1_018",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"raw_beef\"}],[\"smelt_item\",{\"fuel\":\"coal\",\"input\":\"raw_beef\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "7ae4fc86bd4959c76674d9dbfd0456a6ee50d8877f2c97d965ef1d399f504996"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_axe_L2_024",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"stick\"}],[\"craft_item\",{\"item\":\"wooden_axe\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": []
+        },
+        "record_index": 0,
+        "history_sha256": "31f1234e14ee52969800a7c61d5186219122d22aba0b393c8d1f3b583319d913"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_coal_L1_017",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 0,
+        "history_sha256": "1f0adc0d9584d2579c6b3f414f1b30ea95222881c871b6c99a6060b696fa8018"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_A_coal_L1_020",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_planks\"}],[\"craft_item\",{\"item\":\"stick\"}]]",
+              "history_steps": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "35eac53d08772dc8cd8d229d567bcf2e1ad156a5ec01f6f462e54300df75002d"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_016",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 1,
+        "history_sha256": "9fa560a19fc12b95e7f2b9960edaab40e7f69e24e36e76d8d4bb5b70f7e11aed"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_016",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "e069a52f5aa3c10523c5a7126054a1ffe94c5e02698dc949dfae70dd2880dad9"
+      },
+      {
+        "pool": "errors",
+        "task_id": "train_main_C_wooden_pickaxe_L1_021",
+        "source": "model_success",
+        "reason": "reserved_composition",
+        "matches": {
+          "all": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "success": [
+            {
+              "signature": "[[\"retrieve_items\",{\"item\":\"oak_log\"}],[\"craft_item\",{\"item\":\"oak_planks\"}]]",
+              "history_steps": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "record_index": 2,
+        "history_sha256": "32adac01ebd2a66f37f9210c3f3445f5c33c2a89fd47f918ac86eca8fd1f7ff9"
+      }
+    ]
+  }
+}
