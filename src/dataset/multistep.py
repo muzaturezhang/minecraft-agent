@@ -19,7 +19,7 @@ except ImportError:
     from composite_tool_schema import COMPOSITE_TOOLS
 
 from .state_rules import StateRuleError, validate_transition
-from .world_model import SimulationError, execute, is_complete
+from .world_model import SimulationError, ToolProvenance, execute, is_complete
 
 
 class DatasetValidationError(ValueError):
@@ -220,6 +220,7 @@ def build_dataset(tasks: Iterable[dict[str, Any]], seed: int = 42, recipe_catalo
         trajectory_steps = []
         variants = [task["instruction"], *task.get("language_variants", [])]
         bounded = task.get('simulation_version') == 'bounded-v1'
+        provenance = ToolProvenance.from_state(state) if bounded else None
         if bounded and recipe_catalog is None:
             raise DatasetValidationError('bounded-v1 需要 recipe_catalog')
         for step_index, raw_step in enumerate(task["steps"]):
@@ -229,7 +230,8 @@ def build_dataset(tasks: Iterable[dict[str, Any]], seed: int = 42, recipe_catalo
             state = apply_state_delta(state, raw_step.get("state_delta", {}), step_path)
             try:
                 if bounded:
-                    expected, events = execute(state_before, call, recipe_catalog)
+                    expected, events = execute(state_before, call, recipe_catalog, provenance=provenance)
+                    provenance.record_success(state_before, expected, events)
                     if expected != state or events != raw_step.get('events'):
                         raise SimulationError('声明的状态变化/事件与规则执行不一致')
                 else:
@@ -271,7 +273,7 @@ def build_dataset(tasks: Iterable[dict[str, Any]], seed: int = 42, recipe_catalo
                 "state_delta": copy.deepcopy(raw_step.get("state_delta", {})),
                 **({'status': 'success', 'events': copy.deepcopy(raw_step['events'])} if bounded else {}),
             })
-        if bounded and not is_complete(task['goal'], task['initial_state'], state):
+        if bounded and not is_complete(task['goal'], task['initial_state'], state, provenance=provenance):
             raise DatasetValidationError(f'{task_id}: 最终目标未满足')
         trajectories.append({
             "task_id": task_id,

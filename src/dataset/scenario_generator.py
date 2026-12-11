@@ -11,7 +11,7 @@ import json
 import random
 from collections import Counter
 
-from .world_model import MINING, Planner, SimulationError, execute, state_delta
+from .world_model import MINING, Planner, SimulationError, ToolProvenance, execute, state_delta
 
 
 NAMES = {'oak_log': '橡木原木', 'coal': '煤', 'cobblestone': '圆石', 'raw_iron': '粗铁',
@@ -206,8 +206,10 @@ def generate(config, catalog):
             seen.add(fp)
             phrases = instructions(goal)
             steps, current = [], copy.deepcopy(state)
+            provenance = ToolProvenance.from_state(current)
             for entry in calls:
-                after, events = execute(current, entry['call'], catalog)
+                after, events = execute(current, entry['call'], catalog, provenance=provenance)
+                provenance.record_success(current, after, events)
                 steps.append({'tool': entry['call']['name'], 'args': entry['call']['arguments'],
                               'state_delta': state_delta(current, after), 'events': events})
                 current = after

@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from dataset.world_model import SimulationError, execute, is_complete
+from dataset.world_model import SimulationError, ToolProvenance, execute, is_complete
 
 TOOLS = {
     'collect_resource': ({'resource': str, 'count': int}, {'tool': str}),
@@ -79,10 +79,11 @@ class ToolEnvironment:
         self.goal = copy.deepcopy(scenario['goal'])  # evaluator only
         self.initial = copy.deepcopy(scenario['initial_state'])
         self.state = copy.deepcopy(self.initial)
+        self.provenance = ToolProvenance.from_state(self.initial)
         self.instruction = instruction or scenario['instruction']
         self.history, self.failed_calls = [], set()
         self.total_reward, self.success, self.done = 0.0, False, False
-        if is_complete(self.goal, self.initial, self.state):
+        if is_complete(self.goal, self.initial, self.state, provenance=self.provenance):
             raise ValueError('Scene is already complete before any action')
         return self.observe()
 
@@ -109,16 +110,18 @@ class ToolEnvironment:
                 raise ValueError('Output hit the generation limit without ending')
             call = parse_call(raw)
             schema_valid, key = True, compact(call)
-            after, events = execute(before, call, self.catalog)
+            after, executed_events = execute(before, call, self.catalog, provenance=self.provenance)
             self._capacity(after)
-            self.state = after
         except (ValueError, KeyError, TypeError, OverflowError) as exc:
             error = str(exc)[:240]
             reward -= self.rewards['invalid_cost']
             if key in self.failed_calls:
                 reward -= self.rewards['repeat_failure_cost']
             self.failed_calls.add(key)
-        self.success = is_complete(self.goal, self.initial, self.state)
+        else:
+            self.provenance.record_success(before, after, executed_events)
+            self.state, events = after, executed_events
+        self.success = is_complete(self.goal, self.initial, self.state, provenance=self.provenance)
         if self.success:
             reward += self.rewards['success']
         entry = {'tool_call': call, 'status': 'error' if error else 'success', 'events': events}

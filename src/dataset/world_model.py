@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import math
+from dataclasses import dataclass, field
 
 
 class SimulationError(ValueError):
@@ -17,6 +18,78 @@ MINING = {'oak_log': ('oak_log', 0), 'coal': ('coal_ore', 1),
           'cobblestone': ('stone', 1), 'raw_iron': ('iron_ore', 2)}
 PICKS = {'wooden_pickaxe': 1, 'stone_pickaxe': 2, 'iron_pickaxe': 3}
 AXES = {'wooden_axe', 'stone_axe', 'iron_axe'}
+HARVEST_TOOLS = tuple(sorted(PICKS.keys() | AXES))
+
+
+@dataclass
+class ToolProvenance:
+    """Episode-local identities for physical harvesting tools."""
+
+    owned: dict[str, list[int]] = field(default_factory=dict)
+    crafted: dict[int, str] = field(default_factory=dict)
+    harvested: dict[tuple[int, str], int] = field(default_factory=dict)
+    hand: int | None = None
+    next_id: int = 1
+
+    @classmethod
+    def from_state(cls, state):
+        provenance = cls()
+        for item in HARVEST_TOOLS:
+            provenance._add(item, state['inventory'].get(item, 0))
+        provenance.hand = provenance.select(state.get('equipment', {}).get('hand'))
+        return provenance
+
+    def _add(self, item, count, crafted=False):
+        if not count:
+            return
+        identities = range(self.next_id, self.next_id + count)
+        self.next_id += count
+        self.owned.setdefault(item, []).extend(identities)
+        if crafted:
+            self.crafted.update((identity, item) for identity in identities)
+
+    def select(self, item):
+        tools = self.owned.get(item, ())
+        if tools:
+            # Equipping a type selects its newest crafted instance, or its oldest existing one.
+            return next((identity for identity in reversed(tools) if identity in self.crafted), tools[0])
+        return None
+
+    def holds(self, item):
+        return self.hand in self.owned.get(item, ())
+
+    def record_success(self, before, after, events):
+        """Record an executed transition after all callers' preconditions have passed."""
+        if not events:
+            return
+        event, = events
+        kind, item = event['type'], event['item']
+        if kind == 'harvest' and event['tool']:
+            tool = event['tool']
+            identity = self.hand if self.holds(tool) else self.select(tool)
+            key = (identity, item)
+            self.harvested[key] = self.harvested.get(key, 0) + event['count']
+        for tool in HARVEST_TOOLS:
+            acquired = event.get('count', 0) if item == tool else 0
+            removed = before['inventory'].get(tool, 0) + acquired - after['inventory'].get(tool, 0)
+            if removed:
+                tools = self.owned[tool]
+                # Consume unequipped units first. Clear the hand when its unit is consumed.
+                used = sorted(tools, key=lambda identity: identity == self.hand)[:removed]
+                self.owned[tool] = [identity for identity in tools if identity not in used]
+                if self.hand in used:
+                    self.hand = None
+                    after['equipment'].pop('hand')
+            self._add(tool, acquired, crafted=kind == 'craft')
+        if kind == 'equip':
+            self.hand = self.select(item)
+
+    def crafted_count(self, item):
+        return sum(source == item for source in self.crafted.values())
+
+    def crafted_harvest_count(self, item, resource):
+        return sum(count for (identity, harvested), count in self.harvested.items()
+                   if harvested == resource and self.crafted.get(identity) == item)
 
 
 def require(condition, message):
@@ -45,7 +118,7 @@ def _inside(state, position):
     return sum((position[i] - origin[i]) ** 2 for i in (0, 2)) <= state['boundary']['radius'] ** 2
 
 
-def execute(state, call, catalog):
+def execute(state, call, catalog, *, provenance=None):
     """Return a new state and actual symbolic events, without mutating input."""
     s = copy.deepcopy(state)
     inv = s['inventory']
@@ -74,6 +147,8 @@ def execute(state, call, catalog):
         tool = harvest_tool(inv, item, args.get('tool'))
         if args.get('tool'):
             require(s.get('equipment', {}).get('hand') == tool, 'Equip specified tool first')
+            if provenance is not None:
+                require(provenance.holds(tool), 'Equip specified tool first')
         node['count'] -= count
         add(item, count)
         s['position'] = list(node['position'])
@@ -129,18 +204,19 @@ def execute(state, call, catalog):
     return s, events
 
 
-def is_complete(goal, initial, current):
+def is_complete(goal, initial, current, *, provenance=None):
     item, count = goal['item'], goal['count']
     kind = goal['kind']
     if kind == 'obtain':
         return current['inventory'].get(item, 0) - initial['inventory'].get(item, 0) >= count
-    group = 'smelted' if kind == 'smelt' else 'crafted'
-    made = current.get('progress', {}).get(group, {}).get(item, 0) >= count
     if kind == 'craft_and_use':
-        used = current.get('progress', {}).get('used', {}).get(f"{item}:{goal['use_resource']}", 0)
-        return made and used >= goal['use_count']
+        return (provenance is not None and provenance.crafted_count(item) >= count
+                and provenance.crafted_harvest_count(item, goal['use_resource']) >= goal['use_count'])
     require(kind in {'craft', 'smelt'}, f'Unknown goal kind {kind}')
-    return made
+    group = 'smelted' if kind == 'smelt' else 'crafted'
+    before = initial.get('progress', {}).get(group, {}).get(item, 0)
+    after = current.get('progress', {}).get(group, {}).get(item, 0)
+    return after - before >= count
 
 
 def state_delta(before, after):
@@ -157,6 +233,7 @@ class Planner:
 
     def plan(self, initial, goal, preferences=None):
         self.state, self.calls = copy.deepcopy(initial), []
+        self.provenance = ToolProvenance.from_state(initial)
         self.preferences = preferences or {}
         self.stack = set()
         self.goal = goal
@@ -165,13 +242,16 @@ class Planner:
         if goal['kind'] == 'craft_and_use':
             self.emit('equip_item', item=goal['item'], slot='hand')
             self.emit('collect_resource', resource=goal['use_resource'], count=goal['use_count'], tool=goal['item'])
-        require(is_complete(goal, initial, self.state), 'Constructed plan did not satisfy goal')
+        require(is_complete(goal, initial, self.state, provenance=self.provenance),
+                'Constructed plan did not satisfy goal')
         return self.calls
 
     def emit(self, name, **args):
         require(len(self.calls) < 16, 'Planning depth budget exceeded')
         call = {'name': name, 'arguments': args}
-        self.state, events = execute(self.state, call, self.catalog)
+        after, events = execute(self.state, call, self.catalog, provenance=self.provenance)
+        self.provenance.record_success(self.state, after, events)
+        self.state = after
         self.calls.append({'call': call, 'events': events})
 
     def acquire(self, item, count, force=False):
