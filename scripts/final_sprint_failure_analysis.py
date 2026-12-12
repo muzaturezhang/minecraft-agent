@@ -136,6 +136,11 @@ def main():
             'no_inventory_gain_episodes': sum(not f['has_inventory_gain'] for f in failures),
             'early_error_episodes': sum((f['first_error_step'] or 99) <= 2 for f in failures),
             'budget_exhausted_episodes': sum(f['steps'] >= 12 for f in failures),
+            'records': [{k: f[k] for k in (
+                'task_id', 'difficulty', 'steps', 'reward', 'primary_category',
+                'error_types', 'errors', 'error_steps', 'first_error_step',
+                'repeated_call_count', 'retry_after_error_count', 'has_cycle')}
+                for f in failures],
         }
     report['aggregate'] = {
         'total_episodes': 450,
