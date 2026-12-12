@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Aggregate training runs and valid150 evaluations into report-ready tables."""
+"""Aggregate training runs and valid150 evaluations into report-ready tables.
+
+Resumed runs can recompute updates that an earlier attempt already wrote. The
+lineage loader treats a non-increasing update as a rollback: every accepted row
+at or after that update is superseded and only the recomputed rows are kept.
+Superseded rows are reported as extra compute instead of being silently mixed
+into the published statistics.
+"""
 from __future__ import annotations
 
 import argparse
@@ -20,30 +27,46 @@ def read_jsonl(path):
     return rows
 
 
-def training_summary(run_dirs):
-    """Merge metrics.jsonl across resumed run dirs without double counting paused replays."""
-    rows, seen = [], set()
+def load_metrics(run_dirs):
+    """Return accepted rows, superseded rows and per-directory attempt info."""
+    rows, superseded, attempts = [], [], []
     for directory in run_dirs:
-        for row in read_jsonl(Path(directory) / 'metrics.jsonl'):
-            key = row['update']
-            if key in seen:
-                continue
-            seen.add(key)
+        directory = Path(directory)
+        file_rows = read_jsonl(directory / 'metrics.jsonl')
+        attempts.append({'run_dir': str(directory), 'rows': len(file_rows),
+                         'first_update': file_rows[0].get('update') if file_rows else None,
+                         'last_update': file_rows[-1].get('update') if file_rows else None})
+        for row in file_rows:
+            update = row.get('update')
+            if not isinstance(update, int):
+                raise ValueError(f'{directory}/metrics.jsonl row without integer update')
+            if rows and update <= rows[-1]['update']:
+                kept = [r for r in rows if r['update'] < update]
+                superseded.extend(r for r in rows if r['update'] >= update)
+                rows = kept
             rows.append(row)
-    rows.sort(key=lambda r: r['update'])
+    return rows, superseded, attempts
+
+
+def training_summary(run_dirs):
+    rows, superseded, attempts = load_metrics(run_dirs)
     if not rows:
-        return None
+        return {'status': 'empty', 'run_dirs': [str(d) for d in run_dirs],
+                'attempts': attempts, 'superseded_rows': len(superseded)}
     n = len(rows)
     signal = sum(1 for r in rows if r.get('signal_group'))
-    returns = [r['mean_regularized_return'] for r in rows]
     k = max(1, n // 10)
 
     def mean(key, subset=None):
-        subset = subset or rows
+        subset = rows if subset is None else subset
         values = [r[key] for r in subset if r.get(key) is not None]
         return sum(values) / len(values) if values else None
 
+    token_values = [r.get('generated_tokens') for r in rows]
+    token_present = [v for v in token_values if isinstance(v, (int, float))]
+    token_missing = sum(v is None for v in token_values)
     return {
+        'status': 'ok',
         'updates': n,
         'first_update': rows[0]['update'],
         'last_update': rows[-1]['update'],
@@ -59,14 +82,18 @@ def training_summary(run_dirs):
         'mean_schema_valid_rate': mean('schema_valid_rate'),
         'mean_execution_valid_rate': mean('execution_valid_rate'),
         'mean_steps': mean('mean_steps'),
-        'generated_tokens': sum(r.get('generated_tokens', 0) for r in rows),
+        'generated_tokens': sum(token_present) if token_present and not token_missing else None,
+        'generated_tokens_missing_rows': token_missing,
         'total_seconds': sum(r.get('seconds', 0) for r in rows),
         'mean_seconds_per_group': mean('seconds'),
-        'peak_cuda_bytes': max(r.get('peak_cuda_bytes', 0) for r in rows),
+        'peak_cuda_bytes': max((r.get('peak_cuda_bytes', 0) or 0) for r in rows),
         'recovery_groups': sum(1 for r in rows if r.get('recovery_start')),
-        'branch_episodes_total': sum(r.get('branch_episodes', 0) for r in rows),
+        'branch_episodes_total': sum(r.get('branch_episodes', 0) or 0 for r in rows),
         'first_quarter_mean_return': mean('mean_regularized_return', rows[:max(1, n//4)]),
         'last_quarter_mean_return': mean('mean_regularized_return', rows[-(max(1, n//4)):]),
+        'attempts': attempts,
+        'superseded_rows': len(superseded),
+        'superseded_seconds': sum(r.get('seconds', 0) or 0 for r in superseded),
         'rows': rows,
     }
 
@@ -75,10 +102,16 @@ def evaluation_summary(path):
     data = json.loads(Path(path).read_text(encoding='utf-8'))
     metrics = data['metrics']
     episodes = data.get('episodes', [])
-    tokens = sum(e.get('generated_tokens', 0) for e in episodes)
+    token_values = [e.get('generated_tokens') for e in episodes]
+    token_present = [v for v in token_values if isinstance(v, (int, float))]
+    token_missing = sum(v is None for v in token_values)
     calls = sum(e.get('steps', 0) for e in episodes)
+    success = sum(1 for e in episodes if e.get('success'))
     return {'path': str(path), 'metrics': metrics,
-            'total_generated_tokens': tokens, 'total_tool_calls': calls}
+            'success_count': success, 'scenario_count': len(episodes),
+            'total_generated_tokens': sum(token_present) if token_present and not token_missing else None,
+            'generated_tokens_missing_episodes': token_missing,
+            'total_tool_calls': calls}
 
 
 def fmt(value, digits=3):
@@ -106,7 +139,9 @@ def evaluation_table(rows):
                 return 'n/a'
             return f"{sub['success_rate']*sub['scenarios']:.0f}/{sub['scenarios']}"
         lines.append(f'| {level} 完成 | ' + ' | '.join(per(r['metrics']) for r in rows) + ' |')
-    lines.append('| 生成 token | ' + ' | '.join(str(r['total_generated_tokens']) for r in rows) + ' |')
+    lines.append('| 生成 token | ' + ' | '.join(
+        'n/a' if r['total_generated_tokens'] is None else str(r['total_generated_tokens'])
+        for r in rows) + ' |')
     lines.append('| 工具调用总数 | ' + ' | '.join(str(r['total_tool_calls']) for r in rows) + ' |')
     return '\n'.join(lines)
 
@@ -117,12 +152,15 @@ def main():
                         help='Training run directory (repeatable, ordered by resume chain)')
     parser.add_argument('--eval', action='append', default=[],
                         help='name=evaluation.json (repeatable)')
-    parser.add_argument('--out')
+    parser.add_argument('--out', help='Write the full JSON result to this path')
+    parser.add_argument('--overwrite', action='store_true',
+                        help='Allow replacing an existing --out file')
     args = parser.parse_args()
     result = {}
     if args.training_run:
         summary = training_summary(args.training_run)
-        rows = summary.pop('rows')
+        if summary.get('status') == 'ok':
+            summary.pop('rows')
         result['training'] = summary
     if args.eval:
         evaluations = []
@@ -137,7 +175,11 @@ def main():
         print(table)
     print(json.dumps(result.get('training'), ensure_ascii=False, indent=2, default=str))
     if args.out:
-        Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+        target = Path(args.out)
+        if target.exists() and not args.overwrite:
+            parser.error(f'refusing to overwrite existing {target}; pass --overwrite explicitly')
+        target.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str),
+                          encoding='utf-8')
         print(f'wrote {args.out}')
 
 
