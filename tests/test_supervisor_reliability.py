@@ -352,6 +352,16 @@ class CheckpointVerificationTests(unittest.TestCase):
         self.assertFalse(info['valid'])
         self.assertTrue(any('optimizer' in e for e in info['errors']))
 
+    def test_legitimate_zero_step_optimizer_state_is_accepted(self):
+        checkpoint = make_checkpoint(
+            self.base / 'checkpoint_1', optimizer_steps=0,
+            overrides={'optimizer': {'state': {},
+                                     'param_groups': [{'lr': 1e-5, 'weight_decay': 0.0}]}})
+        info = verify_checkpoint(checkpoint)
+        self.assertTrue(info['valid'], info['errors'])
+        self.assertEqual(info['optimizer_steps'], 0)
+        self.assertEqual(info['optimizer_state_tensors'], 0)
+
     def test_missing_rng_rejected(self):
         checkpoint = make_checkpoint(self.base / 'checkpoint_1', drop=('python_rng',))
         info = verify_checkpoint(checkpoint)
