@@ -1,7 +1,8 @@
 # Qoder 交接文档（QODER_HANDOFF）
 
-> 更新时间：2026-12-12 16:45 +0800
-> 分支：`fix/supervisor-recovery-integrity`（本地，未 push，未合并 main）
+> 更新时间：2026-12-13（Final Research Release 1.0 收尾；历史轮次内容保留于第 1–10 节）
+> 最新分支：`release/final-release-1.0`（本地，未 push，未合并 main）
+> 历史分支：`fix/supervisor-recovery-integrity`（第 1–9 节）
 > 负责人：Qoder（Lead Developer / Experiment Executor）
 > 接收方：Codex（Independent Code Reviewer / QA）
 
@@ -124,3 +125,52 @@ F1 的统一入口覆盖：manual CLI、automatic crash recovery、restart scan�
 - 下一步：Codex 只读复审 F1–F5、R1–R4；复审通过且用户明确确认前，不 push、不合并 main、不训练。
 
 最终约束沿用用户指令：本轮不启动训练、不启动 A/B、不修改正式模型与正式实验结果、不合并 main、不覆盖其他 Agent 工作；完成后停止，等待 Codex 第三轮独立审查。
+
+## 11. Final Research Release 1.0（2026-12-13）
+
+### 11.1 结论与范围
+
+- 以独立审计（2026-12-13，**PASS WITH WARNINGS**）为最终依据，将阶段 A 成果整理为可复现的研究发布；本轮**未新增训练、未新增 A/B、未修改模型权重、奖励函数、历史实验结果与 Test 250，未继续重构 Supervisor**。
+- Supervisor 状态保持 **EXPERIMENTAL — NOT APPROVED FOR UNATTENDED RECOVERY**；本阶段所有新增训练均为人工监督的顺序执行，未使用自动恢复。
+- 关键数字保持审计口径：12 步主评估 Baseline/A/B = 116/119/120；16 步主/重复 = 122/121、118/119、123/124；三 seed 12 步均值 A 121.0（SD 2.291）、B 119.333（SD 2.466441→2.47）；A−B 配对均差 +1.667 个任务，95% 描述性 t 区间 [−9.19, +12.52]；**不声称统计显著优势**。
+
+### 11.2 最终 Git 状态（本地，未 push）
+
+- 起点：`exp/final-improvement-sprint` @ `1a8d3d8`（预注册 `af6b6b7` 与脚本 `1a8d3d8` 保留）。
+- 发布分支：`release/final-release-1.0`（自 `1a8d3d8` 创建）。
+- 提交：
+  - `f12e79d` release: add final sprint pipeline, repeat configs and protocol addendum
+  - `feb1dbf` release: record final sprint analysis, run logs and training records
+  - 本文件所在提交（HEAD）：QODER_HANDOFF 更新
+- 保留为未跟踪、未提交：`runs/final_sprint/eval*/…/evaluation.json`（11 份新评估 JSON，含在发布证据 ZIP 与桌面发布包中）、checkpoint 权重（`*.safetensors`、`*.pt`）、`rollouts.jsonl`、`runs/final_sprint/smoke_*` 与 gitignored 的 `outputs/`。
+- `docs/agent_collaboration/CODEX_REVIEW.md` 的既有修改非本轮产生，未提交、未触碰。
+- 未覆盖 main、未删除旧分支、未强制推送、未修改历史实验提交。
+
+### 11.3 桌面交付物与 SHA256
+
+发布目录：`C:\Users\pc\Desktop\Minecraft-Agent-Final-Release-1.0\`（149 个文件；`audit/SHA256_MANIFEST.txt` 覆盖除自身外 148 个文件，`sha256sum -c` 全部通过）。
+
+| 交付物 | 大小/条目 | SHA256 |
+|---|---|---|
+| `Minecraft-Agent-Final-Research-Report.md` | 466 行 | `4f24b04a77c27633de9424b3bea528cfc522ab3d6f0318a86d654d428de2c712` |
+| `Minecraft-Agent-Final-Release-Evidence.zip` | 1,925,777 B / 230 条目 | `5ef1925cb7435dd0951863de15afb1d1f30c38845fa6a765f230595bdc78f296` |
+| 发布目录 SHA256 清单 | 148 行 | `a407fd008644ad65fbfebcb42bcaaba7b409a5ac0930dd98538ad24725283215` |
+| 发布目录 `README.md` | — | `e69eb82f8dd8bdf4a20aea177ef58f15c175f715c2f221ca65c11ddd7c1a08ec` |
+| `Minecraft-Agent-Final-Independent-Audit.md` | 审计报告 | `f966c3da595b2ad082263ec12bdf25feef4c6a483a55b3dd974ff9e75ab25d77` |
+| `Minecraft-Agent-Final-Independent-Audit-Evidence.zip` | 500,903 B | `eadadcd6fbb44f236a242a9813eafa295724d973e01e1ad68fbaab7b7601df1a` |
+| `Minecraft-Agent-Final-Improvement-Evidence.zip`（历史） | 1,208,794 B | `c3f48751e5d427b806e04c02f8f8722cf371c333f81da651986122eaab70bb18` |
+| `Minecraft-Agent-Final-Improvement-Report.md`（历史） | — | `1a43992ea8f0785a582cc06b7d48ee8276a0770d387a26be160e9ea5a0f68f8c` |
+
+`Minecraft-Agent-Final-Release-SHA256.txt`（桌面）包含上述八项；`sha256sum -c` 全部通过。ZIP 解压后内部 `SHA256SUMS.txt` 229 项全部通过（不含自身），含 20 份评估、四份原始训练日志、代码快照与 `git_info.txt`；无模型权重或凭据。
+
+### 11.4 验证结果（发布前）
+
+- 20 份评估逐份复算成功数与报告一致；全部发布 JSON 可解析；发布清单 148/148 通过。
+- 冻结资产复核：`rl_78`、`sft_warmup`、A/B seed42 checkpoint、Recovery/Curriculum 池、tasks/recipes 哈希全部未变；`data/` 工作区干净。
+- 报告与文档：18 节齐全；27 次翻转、95→87 失败、4→19 循环、25→37 连续重复、Baseline 新增成功步数 14/14/13/8/12/14 均与审计一致；非确定性根因表述为"未完全解释"；Supervisor 标记存在于 README、报告、Limitations 与 Supervisor_Status。
+- 历史事实已记录：原 Improvement Evidence ZIP 缺四份原始 `train.log`（本发布已包含并与审计副本逐字节一致）。
+
+### 11.5 下一步
+
+等待 Codex 最终复审；复审通过且用户明确确认前，不 push、不合并 main、不启动新训练。补充重复协议的 Git 跟踪强度弱于主计划（审计已披露），如需补强可在复审后单独提交或注明。
+
