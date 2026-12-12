@@ -1,7 +1,7 @@
 # 项目状态（PROJECT_STATE）
 
 > 更新时间：2026-12-12 16:45 +0800
-> 分支：`fix/supervisor-recovery-integrity`（HEAD `c86cfb1`，文档提交待）
+> 分支：`fix/supervisor-recovery-integrity`（HEAD `5461f04`）
 > 负责人：Qoder（Lead Developer / Experiment Executor）
 
 ## 1. 项目概况
