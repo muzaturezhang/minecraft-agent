@@ -680,15 +680,20 @@ class Supervisor:
         self.log_handle.flush()
 
     def write_status(self, extra=None):
+        coverage = self.effective_coverage()
         status = {
             'state': self.state,
             'name': self.args.name,
             'config': str(self.args.config),
             'target_updates': self.target_updates,
-            'completed_updates': len(self.updates_seen),
-            'last_update': max(self.updates_seen) if self.updates_seen else None,
+            'completed_updates': len(coverage),
+            'completed_groups': sorted(coverage),
+            'last_update': max(coverage) if coverage else None,
+            'run_id': self.run_id,
             'run_dir': str(self.run_dir) if self.run_dir else None,
             'attempt': self.attempt,
+            'attempts': [{k: (sorted(v) if isinstance(v, set) else v)
+                          for k, v in record.items()} for record in self.attempts],
             'child_pid': self.child.pid if self.child and self.child.poll() is None else None,
             'last_metric_at': self.last_metric_at,
             'seconds_since_progress': round(time.monotonic() - self.last_progress, 1),
@@ -758,7 +763,11 @@ class Supervisor:
     def record_metric(self, row):
         self.metrics_rows += 1
         update = row.get('update')
-        self.updates_seen.add(update if isinstance(update, int) else self.metrics_rows)
+        if type(update) is not int:
+            update = self.metrics_rows
+        self.updates_seen.add(update)
+        if self.attempts:
+            self.attempts[-1]['observed'].add(update)
         self.last_progress = time.monotonic()
         self.last_metric_at = now()
         self.group_seconds.append(float(row.get('seconds', 0)))
@@ -1007,10 +1016,28 @@ class Supervisor:
         pause_ok, pause_details, pause_errors = (False, {}, ['no run directory'])
         complete_ok, complete_details, complete_errors = (False, {}, ['no run directory'])
         failure_present, failure = False, None
+        current = self.attempts[-1] if self.attempts else {}
+        resume_update = current.get('resume_update')
+        coverage = self.effective_coverage()
         if self.run_dir:
-            pause_ok, pause_details, pause_errors = validate_pause_state(self.run_dir, self.cfg)
+            pause_ok, pause_details, pause_errors = validate_pause_state(
+                self.run_dir, self.cfg, run_id=self.run_id, resume_update=resume_update,
+                expected_source_sha256=self.expected_source_sha256,
+                expected_config_sha256=self.expected_config_sha256,
+                expected_data_sha256=self.expected_data_sha256,
+                expected_actor_sha256=self.expected_actor_sha256,
+                expected_reference_sha256=self.expected_reference_sha256,
+                expected_supervisor_sha256=self.identity.get('supervisor_sha256'))
             complete_ok, complete_details, complete_errors = validate_completion(
-                self.run_dir, self.target_updates, self.cfg, self.updates_seen)
+                self.run_dir, self.target_updates, self.cfg, self.updates_seen,
+                coverage=coverage, resume_update=resume_update, run_id=self.run_id,
+                supervisor_sha256=self.identity.get('supervisor_sha256'),
+                expected_source_sha256=self.expected_source_sha256,
+                expected_config_sha256=self.expected_config_sha256,
+                expected_data_sha256=self.expected_data_sha256,
+                expected_actor_sha256=self.expected_actor_sha256,
+                expected_reference_sha256=self.expected_reference_sha256,
+                expected_supervisor_sha256=self.identity.get('supervisor_sha256'))
             failure_path = self.run_dir / 'failure.json'
             failure_present = failure_path.is_file()
             if failure_present:
@@ -1023,9 +1050,10 @@ class Supervisor:
             if code == 0 and complete_errors:
                 self.emit('completion_check_failed', errors=complete_errors[:10])
         pause_ok = bool(pause_ok and code == 0)
+        complete_ok = bool(complete_ok and code == 0)
         self.emit('child_exit', code=code, paused=pause_ok, complete=complete_ok,
-                  failure=failure, last_update=max(self.updates_seen) if self.updates_seen else None,
-                  target=self.target_updates)
+                  failure=failure, last_update=max(coverage) if coverage else None,
+                  verified_coverage=sorted(coverage), target=self.target_updates)
         attempts_left = bool(self.args.auto_resume_attempts
                              and self.attempt < self.args.auto_resume_attempts)
         resume_dir = None
@@ -1035,24 +1063,26 @@ class Supervisor:
                                  failure_present=failure_present, attempts_left=attempts_left,
                                  resume_available=resume_dir is not None)
         if decision == 'PAUSED':
-            self.state = 'PAUSED'
+            self.set_state('PAUSED', 'verified pause state', exit_code=code)
             self.final_status = {'pause': pause_details}
             return True
         if decision == 'COMPLETED':
-            self.state = 'COMPLETED'
+            self.set_state('COMPLETED', 'verified terminal artifacts', exit_code=code,
+                           run_id=self.run_id, coverage=sorted(coverage))
             self.final_status = {'completion': complete_details}
             return True
         if decision == 'RECOVER':
-            self.state = 'CRASHED_RECOVERING'
             self.emit('auto_resume', from_checkpoint=str(resume_dir), exit_code=code)
-            self.spawn_child(resume_dir=str(resume_dir))
+            if not self.spawn_child(resume_dir=str(resume_dir), authorization='auto'):
+                return True
             return False
         if code == 0:
-            self.state = 'INCOMPLETE'
+            self.set_state('INCOMPLETE', 'process exited zero without verified completion',
+                           exit_code=code, errors=complete_errors[:5])
             self.final_status = {'completion_errors': complete_errors[:20],
                                  'pause_errors': pause_errors[:20]}
         else:
-            self.state = 'FAILED'
+            self.set_state('FAILED', 'training process failed', exit_code=code)
             self.final_status = {'failure': failure} if failure else {
                 'exit_code': code,
                 'pause_errors': pause_errors[:20],
