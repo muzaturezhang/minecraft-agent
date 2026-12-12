@@ -204,16 +204,18 @@ class Supervisor:
             return
         with mfile.open('r', encoding='utf-8', errors='replace') as f:
             f.seek(self.metrics_offset)
-            for line in f:
-                line = line.strip()
+            while True:
+                line = f.readline()
                 if not line:
+                    break
+                self.metrics_offset = f.tell()
+                stripped = line.strip()
+                if not stripped:
                     continue
                 try:
-                    row = json.loads(line)
+                    row = json.loads(stripped)
                 except json.JSONDecodeError:
-                    self.metrics_offset = f.tell()
                     continue
-                self.metrics_offset = f.tell()
                 self.record_metric(row)
 
     def record_metric(self, row):
