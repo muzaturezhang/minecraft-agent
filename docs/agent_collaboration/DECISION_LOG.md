@@ -1,7 +1,7 @@
 # 决策日志（DECISION_LOG）
 
-> 更新时间：2026-12-12 20:40 +0800
-> 关联 commit：`fix/supervisor-reliability-audit` 分支修复提交（冻结起点 73fe8d9）；原始实验 commit 7bb1b83 与工作区补丁记录保留
+> 更新时间：2026-12-12 16:45 +0800
+> 关联 commit：`fix/supervisor-recovery-integrity`（第二轮修复 da60340…4a435ca）；原始实验 commit 7bb1b83 与历史记录保留
 > 负责人：Qoder（记录）；重大决策需用户确认
 
 | ID | 时间 | 决策 | 理由 / 背景 | 决策人 | 关联记录 |
@@ -18,12 +18,13 @@
 | D-010 | 2026-12-12 | 周期 valid30 不作为超参数/算法/奖励的自动调参信号；训练代码按监控验证另存 `best_<U>` 参考副本；完成判定与恢复以周期 checkpoint 为准，最终报告数字来自 `checkpoint_100` | 用户约束：“不得将验证集成绩作为训练期间的自动调参信号”；Rev2 更正早期“不参与 checkpoint 选择”的笼统表述（代码与 best_50/best_100 实例表明会保存 best 副本） | 用户 / Qoder | 报告 §4.2、§4.4、§11（Rev2）；training.py 周期验证逻辑 |
 | D-011 | 2026-12-12 | 正式报告 Rev2 勘误：`weight_decay` 0.01→0.0；删除未证实的 bf16 归因；将“未损害基线”改为“任务成功率点估计上升、执行成功率下降”；澄清 best 副本与最终评估关系 | Codex 审查 B7/B8；配置/优化器实测 0.0；保留 Rev1 原文（SHA256 `7ee11e5e…`）与原 Evidence ZIP，不改训练日志 | 用户（修复指令）/ Qoder | 桌面报告修订记录；EXPERIMENT_REGISTRY 勘误段 |
 | D-012 | 2026-12-12 | 在独立分支 `fix/supervisor-reliability-audit` 按缺陷拆分提交修复 Codex B1–B8：metrics 增量解析、checkpoint 原子发布/严格校验、退出与暂停状态机、暂停组后处理顺序、analyzer lineage、supervisor 身份溯源、回归测试 | 用户指令：修复全部未通过项、保护实验资产、独立分支拆分提交、不合并 main、不启动训练；冻结起点 73fe8d9 保留正式运行代码副本 | 用户（指令）/ Qoder（执行） | 本目录 QODER_HANDOFF.md；Minecraft-Agent-Supervisor-Fix-Report.md |
+| D-013 | 2026-12-12 | 在独立分支 `fix/supervisor-recovery-integrity` 修复第二轮 F1–F5/R1–R4：所有恢复入口统一 `admit_resume` + 私有快照；恢复终态按完整计划覆盖；`run_complete.json` 严格 schema 与全身份哈希；未跟踪 dirty 识别；零行恢复 lineage 回滚；recheck 覆盖保护 | 第二轮 Codex 审查仍 FAIL；用户要求只修恢复安全与终态、每缺陷独立复现/测试、禁止训练与合并 main | 用户（指令）/ Qoder（执行） | QODER_HANDOFF.md；Minecraft-Agent-Supervisor-Recovery-Fix-Report.md |
 
 ## 待决事项
 
 | ID | 事项 | 等待方 | 备注 |
 |---|---|---|---|
-| P-001 | Codex 对修复（B1–B8）的复审 | Codex | 复审请求见 QODER_HANDOFF.md 与 Minecraft-Agent-Supervisor-Fix-Report.md |
+| P-001 | Codex 对第二轮修复（F1–F5/R1–R4）的复审 | Codex | 复审请求见 QODER_HANDOFF.md 与 Minecraft-Agent-Supervisor-Recovery-Fix-Report.md |
 | P-002 | 提交拆分方案 | 已完成 | 用户已指示：独立分支按缺陷拆分提交（D-012），不合并 main |
 | P-003 | supervisor/analyzer 回归测试 | 已完成 | `tests/test_supervisor_reliability.py`，31 项；全套 145 项通过 |
 | P-004 | 后续实验（多 seed / Test 250 / 延长训练） | 用户 | 需明确批准；当前禁止 |

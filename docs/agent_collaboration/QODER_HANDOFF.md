@@ -1,90 +1,126 @@
 # Qoder 交接文档（QODER_HANDOFF）
 
-> 更新时间：2026-12-12 21:10 +0800
-> 关联 commit：`fix/supervisor-reliability-audit` 分支（冻结 73fe8d9；修复 9363800、d7b320c、f831164、8c80bf8）
+> 更新时间：2026-12-12 16:45 +0800
+> 分支：`fix/supervisor-recovery-integrity`（本地，未 push，未合并 main）
 > 负责人：Qoder（Lead Developer / Experiment Executor）
 > 接收方：Codex（Independent Code Reviewer / QA）
 
-## 1. 任务目标与结论
+## 1. 本轮目标与结论
 
-本轮按用户指令处理 `CODEX_REVIEW.md` 的全部 FAIL 项（B1–B8），保护正式实验资产，准备复审：
+按第二轮 `CODEX_REVIEW.md` 的 F1–F5、R1–R4 要求，只修复 supervisor 手动恢复安全与终态判定，不新增业务功能、不训练、不改正式资产：
 
-- 不启动训练、不启动 A/B、不修改正式模型、不改变 RLOO 算法、不改历史实验结果、不合并 main。
-- 所有修复在独立分支 `fix/supervisor-reliability-audit`，按缺陷拆分提交；文档更正单独提交。
-- 每个缺陷提供：原始复现（冻结 73fe8d9 代码）、修复后复现、对应回归测试。
-- 详细证据见桌面 `Minecraft-Agent-Supervisor-Fix-Report.md` 与 `Minecraft-Agent-Supervisor-Fix-Evidence.zip`。
+- **F1**：CLI `--resume`、自动恢复、supervisor 重启恢复、直接 worker 恢复全部经过统一 `admit_resume`，任一校验失败在 Popen 前拒绝。
+- **F2**：恢复运行按完整实验计划判断终态；从第 2 组恢复并完成 2/3/4 组时进入 `COMPLETED`。
+- **F3**：`run_complete.json` 严格 schema + 全身份哈希交叉核验；数组、null、缺字段、错哈希均不能 COMPLETED。
+- **F4**：`status.showUntrackedFiles=no` 下仍能识别仅未跟踪文件的 dirty 工作区。
+- **F5**：零指标行的恢复 attempt 以验证过的父 checkpoint update 回滚 lineage，不再把被丢弃的尾部计入实验。
 
-状态：**修复完成，等待 Codex 复审**。原始 `CODEX_REVIEW.md` 未改动，作为审查记录保留。
+状态：**代码修复与测试完成，等待 Codex 第三轮独立审查**。本轮未启动训练、未启动 A/B、未修改正式模型或正式实验结果。
 
 ## 2. 分支与提交
 
 | 项 | 值 |
 |---|---|
-| 分支 | `fix/supervisor-reliability-audit`（本地，未 push，未合并 main） |
-| 冻结起点 | 73fe8d9 "Freeze formal A/B run code (7bb1b83 + experiment-only patch)" |
-| 9363800 | checkpoint 原子发布 + 严格校验；training 组后处理顺序（B2/B3/B5） |
-| d7b320c | supervisor metrics tail、checkpoint 接线、退出/暂停状态机、身份溯源（B1–B4） |
-| f831164 | analyzer lineage/缺测状态 + recheck_evaluations.py（B6） |
-| 8c80bf8 | 31 项回归测试 |
-| 文档提交 | 本目录协作文档（B7/B8 更正与状态更新） |
+| 起点 | `744b76e` Record second-round independent review |
+| F1 | `da60340` fix: gate every resume through verified checkpoint admission |
+| F3 | `a33cea2` fix: require a strict run_complete terminal manifest |
+| F4 | `fd26efd` fix: detect untracked-only dirty workspaces in supervisor identity |
+| F2 | `e6a02b6` fix: judge resumed terminal state against the full experiment plan |
+| F5 | `0df1b39` fix: rewind analyzer lineage at a verified resume checkpoint |
+| R4 | `5001c2e` fix: refuse implicit overwrite of evaluation recheck output |
+| 测试 | `4a435ca` test: cover recovery denial and terminal-state integrity；`c86cfb1` test: accept legitimate zero-step optimizer state（R2） |
+| 文档 | 本文件所在提交 |
 
-冻结提交内容：正式运行工作区版本 `scripts/train_supervisor.py`（SHA256 `d3a08052…`）与 `scripts/analyze_experiment.py`（SHA256 `747a3833…`）。原始实验 commit 7bb1b83 与 `git_dirty=true` 事实保留，不改写。
+每个修复独立提交；测试提交只新增断言与夹具，未删除原测试、未降低原断言。
 
-## 3. 缺陷修复对照
+## 3. 关键代码身份
 
-| 缺陷 | 修复 | 关键文件 | 测试 / 复现 |
-|---|---|---|---|
-| B1 半行永久丢失 | `MetricsTail` 只消费换行结尾记录；半行不推进 offset；坏行只报一次；截断重置并告警 | `scripts/train_supervisor.py` | `MetricsTailTests`；repro B1：旧实现丢 update 2，新实现恢复 |
-| B2 checkpoint 发布竞态 | 隐藏 staging 目录写完、校验必需文件后 `os.replace` 原子发布；失败清理；扫描只认最终目录 | `src/rl/checkpointing.py`、`src/rl/training.py` | `CheckpointLifecycleTests`；repro B2：旧扫描接受写一半目录并暂停，新实现失败不产生最终目录 |
-| B3 校验过松 | 必需文件、manifest 自哈希、逐文件 SHA256/字节、adapter safetensors、LoRA r、training_state 键、优化器/调度器/RNG、config/source 哈希；恢复前重验字节 | `src/rl/checkpointing.py`、`scripts/train_supervisor.py` | `CheckpointVerificationTests`；repro B3：旧校验 `valid=true` 接受文本 adapter，新校验拒绝 |
-| B4 终态误判 | `validate_pause_state` / `validate_completion` / `classify_exit`：PAUSED/COMPLETED 仅 exit 0 且产物验证通过；否则 FAILED/INCOMPLETE；未知异常默认不自动恢复 | `scripts/train_supervisor.py` | `ExitSemanticsTests`；repro B4：旧实现 exit 1+marker→PAUSED、exit 0 无产物→COMPLETED；新实现 FAILED/INCOMPLETE |
-| B5 暂停跳过组后处理 | `group_epilogue`：验证 → 停止阈值 → 最终组判断 → 暂停；暂停不再跳过 validation/best/阈值 | `src/rl/training.py` | `GroupEpilogueTests`；frozen 源码行号对照 |
-| B6 分析回滚/缺测/覆盖 | `load_metrics` 按 update 回滚 lineage，superseded 单独计费；无信号/缺 token/空 run 显式状态；`--out` 默认拒绝覆盖 | `scripts/analyze_experiment.py`、`scripts/recheck_evaluations.py` | `AnalyzerLineageTests`；repro B6：旧 loss 251.75，新 2.5 |
-| B7 报告 weight_decay 与归因 | 报告 Rev2：0.01→0.0；删除 bf16 因果；改“未损害基线”表述；保留 Rev1 原文 | 桌面报告、`EXPERIMENT_REGISTRY.md`、`DECISION_LOG.md` D-004/D-010 | 报告修订记录；配置/优化器只读复核 |
-| B8 复现命令与 best 表述 | 复现命令补 `--name`、`--adapter`；澄清 best 副本与 checkpoint_100 最终评估关系 | `EXPERIMENT_REGISTRY.md` §5、`DECISION_LOG.md` D-010 | 见文档 diff |
+| 文件 | HEAD SHA256 |
+|---|---|
+| `scripts/train_supervisor.py` | `b1638f06fdb50357bb1cdf7b676cafbf11b2997d46bee30af07f59687383ab85` |
+| `src/rl/checkpointing.py` | `35c4ee26be8bc60ce4f26a0c45a965f9f4e2949a489816f2f7d58826eec23c8c` |
+| `src/rl/training.py` | `7e2c847c87581b1fbcbc38ebcd2dcfd04f73b13bf81198d31571e43736196fb3` |
+| `scripts/analyze_experiment.py` | `a84806c68ff464da26e4d3b7ad0e6da392f45fba10be488832691287e42b419c` |
+| `scripts/recheck_evaluations.py` | `406a5735dd2677398c5de14ca87493ebfd9dd45b98948b11ae3b7a772a45a945` |
+| `tests/test_supervisor_reliability.py` | `d1830e0749e107da01c63e03cf4c6a3862de1415a110f943c9169b7e172c30dc` |
 
-## 4. Supervisor 身份溯源（新增）
+冻结第二轮代码（复现原始缺陷用）：`outputs/audit/recovery_fix/frozen_round2/`，supervisor `52183165…`，checkpointing `e939019b…`。
 
-每次 supervisor 启动写 `supervisor_identity.json`：git HEAD/branch/dirty、supervisor 脚本 SHA256、config 与 config_used SHA256、Python/PyTorch/CUDA 版本、平台/主机、启动时间；dirty 时保存 `workspace_changes.patch` 及 SHA256、未跟踪文件清单，并把 SHA256 写入状态与最终摘要。dirty 工作区不会被误报为干净 commit。
+## 4. 原始缺陷复现 / 修复后复现
 
-## 5. 受保护资产（本轮只读复核，全部未变）
+统一脚本：`outputs/audit/recovery_fix/fix_repro/repro_supervisor_round3.py`，结果 `frozen.json` / `current.json`。冻结代码与当前代码使用同一场景，全部为临时合成资产，`subprocess.Popen` 在 F1 中被记录器替换，未启动训练。
+
+| 缺陷 | 冻结代码结果 | 当前代码结果 |
+|---|---|---|
+| F1 手动恢复损坏 adapter | Popen 调用 1 次，`--resume` 直接传损坏目录，state=`RUNNING`，未拒绝 | Popen 调用 **0** 次，state=`FAILED`，`recovery_rejected=true`，exit code **4** |
+| F2 从第 2 组恢复到第 4 组 | `completed=false`，错误 `supervisor did not observe updates [1, 2]`（会 INCOMPLETE） | `completed=true`；B11b 直接走 `check_exit` 后 state=`COMPLETED`，exit code 0 |
+| F3 `run_complete.json` 为数组 | `completed=true` | `completed=false`，`root must be a JSON object` |
+| F3 `source_sha256` 被伪造 | `completed=true` | `completed=false`，`source hash differs from running assets` |
+| F4 仅未跟踪文件 + `showUntrackedFiles=no` | `git_dirty=false`，未记录未跟踪文件 | `git_dirty=true`，`untracked_files=[untracked-only.txt]` |
+| F5 子 run 零指标行、从 checkpoint_3 恢复 | 接受 4 行，尾部未回滚 | 接受 3 行，回滚 1 行/4 秒，resume_update=3 |
+
+F1 的统一入口覆盖：manual CLI、automatic crash recovery、restart scan→spawn、direct `train_rl.py --resume`；校验顺序为路径/manifest/必需文件/adapter SHA/optimizer/scheduler/RNG/global step/config/data/source/actor/reference/supervisor，再建私有快照并二次核验，最后才 Popen。快照路径传给子进程，原始 checkpoint 之后被替换也不影响已准入状态。
+
+## 5. 终态与状态机
+
+- 覆盖率 = 已验证历史前缀 ∪ 当前 attempt 实际观测组；恢复会显式丢弃父 update 之后的尾部。
+- 终态必须同时满足：完整计划组覆盖、最终 checkpoint 存在且通过身份/哈希校验、metrics/rollouts 行集合精确、`run_complete.json` 严格有效、`run_id` 一致。
+- `COMPLETED`/`INCOMPLETE`/`FAILED` 均由审计状态机 `set_state` 记录；进程 exit 0 本身不等于实验完成。
+- `PAUSED→RUNNING` 必须显式用户授权；验证失败不能进入 `RECOVERY_READY`；损坏终态 manifest 只能 INCOMPLETE/FAILED。
+
+## 6. R1–R4 处置
+
+| 风险 | 处置 |
+|---|---|
+| R1 发布缺 manifest 目录 | `publish_checkpoint` 在更名前验证 manifest；新增 `test_publish_without_manifest_is_rejected`，缺 manifest 不产生最终目录 |
+| R2 零步 AdamW 被误判丢失 | 用显式 `optimizer_steps` 区分合法零步与丢失状态；新增 `test_legitimate_zero_step_optimizer_state_is_accepted`，非零步缺失仍拒绝 |
+| R3 无跨进程 GPU/run 锁、无掉电/磁盘实机验收 | 本轮不伪称已解决；仍列为已知边界（§8） |
+| R4 `--out` 可静默覆盖 | `recheck_evaluations.py` 要求显式 `--overwrite`；新增覆盖拒绝测试 |
+
+## 7. 测试与回归（HEAD 实测）
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| supervisor 可靠性 | `python -m unittest tests.test_supervisor_reliability -v` | **70 tests OK**，exit 0 |
+| Python 全量 | `python -m unittest discover -s tests -v` | **184 tests OK**，25.283s，exit 0 |
+| Mineflayer | `cd mineflayer && npm.cmd test` | executor unit checks passed，exit 0 |
+| v2 隔离 | `python scripts/audit_isolated_pools.py` | exit 0；持久化隔离 0 命中 |
+| 成功语义 | `python scripts/audit_success_semantics.py` | exit 0；1,400 scenes、1,375/1,375/2,712 前缀通过 |
+| 450 轨迹复算 | `recheck_evaluations.py --baseline … --post A=… --post B=…` | 116/119/120，任务集/顺序一致，exit 0 |
+| P0 祖先 | `git merge-base --is-ancestor e807104/87a03b2/d3b3f6b HEAD` | 均为祖先，exit 0 |
+| 空白检查 | `git diff --check` | 无输出，exit 0 |
+
+负向测试共 26 项（A1–A10、B11–B27）均要求显式拒绝；A10 与 F1 复现均验证 Popen 调用次数为 0。另新增 B11b/B17b 直接检查 `check_exit` 的 `COMPLETED`/`INCOMPLETE` 状态迁移。
+
+## 8. 受保护资产（只读复核，未变化）
 
 | 资产 | SHA256 |
 |---|---|
 | models/rl_78 adapter | `3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049` |
 | models/sft_warmup adapter | `968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d` |
 | A checkpoint_100 adapter | `18949034f80e42cd316ea51cbe33f571c01a212cc226adfda3d63f038531f643` |
-| B checkpoint_100 / best_100 adapter | `a0312030f446ad9f19991a3f35e96b73c337596e146c4886781c853af340b023` |
+| B checkpoint_100 adapter | `a0312030f446ad9f19991a3f35e96b73c337596e146c4886781c853af340b023` |
 | Recovery v2 pool | `87d3fdc282a7b37ab75bfc43c5cba8e2e6eb4be10540ead0b21c4e8cc4bbf4f8` |
 | Curriculum v2 pool | `491fa6590bdfd52fbe46043da1ca6755e19592a52bc9d9f2da7d2fe0f30b5c44` |
-| tasks / recipes | `0348ae37…` / `1a5274e7…` |
-| 三份 valid150 evaluation.json | `a2021a64…` / `ed31379c…` / `75935621…` |
-| 原始报告 Rev1 / 原始 Evidence ZIP | `7ee11e5e…` / `223cdee9…` |
+| tasks / recipes | `0348ae37…a4c7` / `1a5274e7…2c7d` |
+| 三份 valid150 evaluation.json | `a2021a64…edf3` / `ed31379c…8c4c` / `75935621…c943` |
+| 原始 Evidence ZIP | `223cdee9b5174097db9f83028a714de526e4cbf28a0f5ca673ccd6e34abc34b0` |
 
-Formal checkpoint 结构复核：update 100，adapter 9,204,512 bytes，r=8，224 个优化器张量状态，step 97/94，config 与 AdamW param_groups `weight_decay=0.0`；旧格式无 `checkpoint_manifest.json`，严格 manifest 校验仅适用于新产生的 checkpoint，旧 checkpoint 仅做只读结构核验，未改写。
+完整哈希见 `outputs/audit/recovery_fix/fix_repro/protected_assets_sha256.txt`。
 
-## 6. 测试与验证（本轮实测）
+## 9. 已知边界与未覆盖项（不隐瞒）
 
-| 检查 | 结果 |
-|---|---|
-| `PYTHONUTF8=1 python -m unittest discover -s tests -v` | 145 tests OK（原有 114 + 新增 31），exit 0 |
-| Mineflayer `npm.cmd test` | executor unit checks passed，exit 0 |
-| `scripts/audit_isolated_pools.py` | exit 0；持久化隔离零命中 |
-| `scripts/audit_success_semantics.py` | exit 0；1,400 参考路线与 v2 前缀通过 |
-| `scripts/recheck_evaluations.py` | exit 0；116/119/120，任务集与 run_context 顺序一致 |
-| 新 analyzer 复算 A/B | exit 0；`status=ok`，superseded 0，与归档分析逐字段一致 |
-| `outputs/audit/fix_repro/repro_defects.py` | exit 0；B1–B6 旧/新行为对照已存档 |
+1. 未在 GPU 上启动真实训练；F1 的“不启动子进程”通过 Popen 记录器/断言验证，不是实机长跑验收。
+2. 新严格 manifest 仅适用于新产生的 checkpoint；历史正式 checkpoint 无 manifest，未改写、未重新标注完成状态。
+3. 掉电、磁盘耗尽、原生 Windows 长跑、监控重启重附着未做故障注入。
+4. 跨进程 GPU/run 互斥仍靠单写者运行规程，代码未新增锁。
+5. 本轮只修 supervisor 恢复/终态与分析 lineage，未改变 RLOO 算法、超参数、正式实验结果或 Test 250 隔离。
 
-日志位于 `outputs/audit/fix_repro/logs/`，复算 JSON 位于 `outputs/audit/recompute/`，复现结果位于 `outputs/audit/fix_repro/repro_results.json`。
+## 10. 交付物与下一步
 
-## 7. 已知边界与未覆盖项（不隐瞒）
+- 桌面报告：`Minecraft-Agent-Supervisor-Recovery-Fix-Report.md`
+- 桌面证据：`Minecraft-Agent-Supervisor-Recovery-Fix-Evidence.zip`
+- 仓库证据：`outputs/audit/recovery_fix/fix_repro/`（冻结/当前复现、测试日志、审计日志、受保护哈希、提交 diff）
+- 下一步：Codex 只读复审 F1–F5、R1–R4；复审通过且用户明确确认前，不 push、不合并 main、不训练。
 
-1. 旧 checkpoint（本窗口正式产物）无 manifest，无法事后获得写入时的绑定摘要；新格式从下一次训练起生效。本轮未启动训练，未生成新格式正式 checkpoint。
-2. 未实现跨进程 GPU/run 互斥锁；单写者与单实例仍靠运行规程保证。本轮不启动训练，此项留待后续。
-3. 掉电写盘、磁盘不足、原生 Windows 长跑、监控重启重附着未做实机验收；本轮只增加代码路径与测试，不宣称已验收。
-4. 暂停恢复等价性历史 3.1e-05 仍缺独立对照收据；报告保留原记录，未改写。
-5. 在线组合暴露（训练期探索遇到保留组合）继续在实验登记与报告中如实保留。
-
-## 8. 复审请求
-
-请 Codex 在本分支只读复审：优先验证 B1–B4 的状态机与校验、B5 的组后处理顺序、B6 的 lineage 与缺测语义，并确认文档更正未改变实验结论。复审提示词见 `CODEX_REREVIEW_REQUEST.md`，逐项证据索引见桌面 Fix Report。审查方式：独立副本/克隆只读，不修改本工作区；结论写入 `CODEX_REVIEW.md` 或返回文本。
+最终约束沿用用户指令：本轮不启动训练、不启动 A/B、不修改正式模型与正式实验结果、不合并 main、不覆盖其他 Agent 工作；完成后停止，等待 Codex 第三轮独立审查。

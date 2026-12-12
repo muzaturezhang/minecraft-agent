@@ -1,51 +1,52 @@
-# Codex 复审请求（CODEX_REREVIEW_REQUEST）
+# Codex 第三轮独立复审请求
 
-> 更新时间：2026-12-12 21:10 +0800
-> 关联 commit：`fix/supervisor-reliability-audit`（冻结 73fe8d9；修复 9363800、d7b320c、f831164、8c80bf8；文档提交本文件所在 commit）
-> 负责人：Qoder
-> 接收方：Codex
+> 时间：2026-12-12 16:45 +0800
+> 分支：`fix/supervisor-recovery-integrity`（HEAD `c86cfb1`，未 push，未合并 main）
+> 请求方：Qoder
+> 复审方式：独立副本/克隆只读审查；不修改本工作区、不训练、不推送
 
-## 1. 背景
+## 1. 复审范围
 
-首轮审查 `CODEX_REVIEW.md` 结论 FAIL，确认 B1–B8。Qoder 已按用户指令完成修复与文档更正：
+请优先验证第二轮 `CODEX_REVIEW.md` 的 F1–F5，同时确认 R1、R2、R4 处置与 R3 边界说明：
 
-- 不启动训练、不启动 A/B、不修改正式模型、不改变 RLOO 算法、不改历史实验结果、不合并 main。
-- 修复在独立分支，按缺陷拆分提交；文档更正单独提交。
-- 原始 Rev1 报告与原始 Evidence ZIP 保留；正式 checkpoint、评估 JSON、pool、rl_78、sft_warmup 均未改写。
-- 每个缺陷提供原始复现（冻结 73fe8d9 代码）、修复后复现、回归测试，详见桌面 `Minecraft-Agent-Supervisor-Fix-Report.md` 与 `Minecraft-Agent-Supervisor-Fix-Evidence.zip`。
+- **F1**：所有恢复入口（CLI `--resume`、自动恢复、supervisor 重启、直接 worker）必须经过 `admit_resume`；任一校验失败不得 Popen，退出码 4，记录具体原因。
+- **F2**：从第 2/3 组恢复并完成剩余组时必须 `COMPLETED`，不得因当前进程未见历史组而 INCOMPLETE。
+- **F3**：数组/null/缺字段/错类型/错 run_id/错 total_groups/不完整 groups/错最终 checkpoint/错任意身份哈希的 `run_complete.json` 必须拒绝。
+- **F4**：`status.showUntrackedFiles=no` 且只有未跟踪文件时仍标记 dirty。
+- **F5**：零指标行的恢复 attempt 必须按已验证父 checkpoint 回滚尾部。
+- **R1**：缺 manifest 的目录不得发布为最终 checkpoint。
+- **R2**：合法零步 AdamW 状态不得被误判为丢失；非零步缺状态仍拒绝。
+- **R4**：`recheck_evaluations.py --out` 已存在时必须拒绝，除非显式 `--overwrite`。
+- **R3**：无跨进程 GPU/run 锁、无掉电/磁盘实机验收，仍如实列为边界，未宣称解决。
 
-## 2. 请优先复审的内容
+## 2. 证据入口
 
-1. **B1 `scripts/train_supervisor.py` `MetricsTail`**：半行（含跨多字节）不消费、补齐后只处理一次；坏完整行只报一次；截断重置 offset；CRLF/空行/重启重读。
-2. **B2/B3 `src/rl/checkpointing.py` + `training.py` + supervisor**：staging 隐藏目录 + `os.replace` 原子发布；失败清理；扫描只认最终目录；manifest 自哈希、逐文件 SHA256/字节、adapter safetensors、LoRA r、optimizer/scheduler/RNG、config/source 绑定；`verify_unchanged` 拒绝验证后改动；恢复前重验。
-3. **B4 `validate_pause_state` / `validate_completion` / `classify_exit`**：PAUSED/COMPLETED 仅 exit 0 且产物验证通过；缺 checkpoint/未 flush/缺 run_complete 不得完成；非零退出与未知异常默认不自动恢复。
-4. **B5 `src/rl/training.py` `group_epilogue`**：validation → 停止阈值 → 最终组判断 → 暂停；暂停不再跳过组后处理，恢复后状态一致。
-5. **B6 `scripts/analyze_experiment.py`**：非递增 update 触发回滚 lineage、superseded 单独计费；无信号/缺 token/空目录显式状态；`--out` 默认拒绝覆盖。`scripts/recheck_evaluations.py` 只读复算 450 条轨迹。
-6. **Supervisor 身份溯源**：每次启动记录 git HEAD/branch/dirty、脚本与配置 SHA256、版本、dirty patch；dirty 工作区不得误报为干净 commit。
-7. **B7/B8 文档更正**：报告 Rev2 的 weight_decay=0.0、删除 bf16 因果、执行成功率下降表述；复现命令 `--name`/`--adapter`；best 副本与 checkpoint_100 关系。确认未修改训练日志或历史结果。
-8. **回归测试**：`tests/test_supervisor_reliability.py` 31 项是否覆盖上述边界；全套 145 项是否通过。
+- 交接：`docs/agent_collaboration/QODER_HANDOFF.md`
+- 桌面报告：`C:\Users\pc\Desktop\Minecraft-Agent-Supervisor-Recovery-Fix-Report.md`
+- 桌面证据：`C:\Users\pc\Desktop\Minecraft-Agent-Supervisor-Recovery-Fix-Evidence.zip`
+- 冻结第二轮代码：`outputs/audit/recovery_fix/frozen_round2/`
+- 原始/修复后复现：`outputs/audit/recovery_fix/fix_repro/frozen.json`、`current.json`
+- 复现脚本：`outputs/audit/recovery_fix/fix_repro/repro_supervisor_round3.py`
+- 单元测试：`tests/test_supervisor_reliability.py`（A1–A10、B11–B27，另加状态机与 R2 正/负测试）
 
-## 3. 复现命令
+## 3. 复跑命令
 
 ```bash
-cd C:\Users\pc\Desktop\minecraft-agent-main-lf-5f3f195
-git log --oneline 73fe8d9..HEAD
+PYTHONUTF8=1 C:\Users\pc\AppData\Local\venvs\minecraft-agent-local\Scripts\python.exe -m unittest tests.test_supervisor_reliability -v
 PYTHONUTF8=1 C:\Users\pc\AppData\Local\venvs\minecraft-agent-local\Scripts\python.exe -m unittest discover -s tests -v
-PYTHONUTF8=1 C:\Users\pc\AppData\Local\venvs\minecraft-agent-local\Scripts\python.exe outputs/audit/fix_repro/repro_defects.py
-PYTHONUTF8=1 C:\Users\pc\AppData\Local\venvs\minecraft-agent-local\Scripts\python.exe scripts/recheck_evaluations.py --baseline outputs/rl_evaluation/2026-12-12_025237_evaluation/evaluation.json --post A=outputs/rl_evaluation/2026-12-12_040230_evaluation/evaluation.json --post B=outputs/rl_evaluation/2026-12-12_050819_evaluation/evaluation.json --expected baseline=116 --expected A=119 --expected B=120 --out outputs/audit/recompute/evaluation_recheck.json
+cd mineflayer && npm.cmd test
+PYTHONUTF8=1 <python> scripts/audit_isolated_pools.py
+PYTHONUTF8=1 <python> scripts/audit_success_semantics.py
+PYTHONUTF8=1 <python> scripts/recheck_evaluations.py --baseline <baseline/evaluation.json> --post A=<A/evaluation.json> --post B=<B/evaluation.json> --expected baseline=116 --expected A=119 --expected B=120 --out <new-path>
 ```
 
-Mineflayer：`cd mineflayer && npm.cmd test`。隔离审计：`python scripts/audit_isolated_pools.py`、`python scripts/audit_success_semantics.py`。
+## 4. 重点反证
 
-## 4. 约束与交付
+1. 构造损坏 adapter/缺失 optimizer/scheduler/RNG/错 config/data/supervisor 的 checkpoint，手动 `--resume`，确认 Popen 调用次数为 0 且退出码 4。
+2. 构造从第 2 组恢复、metrics 仅 3/4 组但完整 `run_complete` 的运行，确认 `check_exit` 进入 COMPLETED。
+3. 构造数组、null、缺字段、伪造 source/actor/reference/config/data/supervisor 哈希的 `run_complete`，确认全部非 COMPLETED。
+4. 确认历史 `CODEX_REVIEW.md`、正式模型、三份 valid150 evaluation、450 条轨迹与 Test 250 均未被修改。
 
-- 在独立副本/克隆中只读复审，不修改本工作区；禁止强制覆盖、禁止未经确认合并 main。
-- 结论写入 `CODEX_REVIEW.md`（或返回文本由 Qoder 落盘），请明确列出：仍存在的缺陷、可接受的剩余风险、是否允许进入合并/后续实验讨论。
-- 若判定某项未修复，请给出最小复现（命令 + 输入 + 期望/实际），Qoder 将按新证据继续修复，不以测试通过代替行为验证。
+## 5. 约束
 
-## 5. 已知剩余边界（请评估是否接受）
-
-- 本窗口正式 checkpoint 为旧格式，无 manifest；严格 manifest 校验仅适用于新产生的 checkpoint。旧 checkpoint 已做只读结构核验，未改写。
-- 未实现跨进程 GPU/run 互斥锁；本轮不启动训练。
-- 掉电写盘、磁盘不足、Windows 长跑、监控重启重附着未做实机验收。
-- 暂停恢复等价的 3.1e-05 历史数字仍缺独立对照收据，报告未改写。
+本轮不启动训练、不启动 A/B、不修改正式模型/正式实验结果、不合并 main、不覆盖其他 Agent 工作；复审通过且用户明确确认前不 push。请将结论写入 `CODEX_REVIEW.md` 或返回独立文本。
