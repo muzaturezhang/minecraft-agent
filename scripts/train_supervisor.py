@@ -7,9 +7,10 @@ safe group-boundary pause, and resumes from the latest verified checkpoint.
 
 Protocol with the training worker (see src/rl/training.py):
   - The supervisor exports MC_PAUSE_FILE=<control>/pause.request.
-  - At a group boundary the worker writes checkpoint_pause_<U>, records
-    pause_state.json in its run dir and exits 0.
-  - Resume uses --resume <checkpoint dir>; the worker continues at U+1.
+  - At a group boundary the worker finishes validation/stop checks, writes
+    checkpoint_pause_<U>, records pause_state.json in its run dir and exits 0.
+  - Checkpoints are published atomically (hidden staging dir + rename) and carry
+    a checkpoint_manifest.json binding update, config and data hashes.
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ import hashlib
 import json
 import math
 import os
-import shutil
+import platform
 import socket
 import subprocess
 import sys
@@ -30,13 +31,26 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+
+from rl.checkpointing import (CHECKPOINT_NAME, config_sha256, sha256_file,
+                              verify_checkpoint, verify_unchanged)
+
 PROTECTED = [
     'models/rl_78/adapter_model.safetensors',
+    'models/rl_78/adapter_config.json',
     'models/sft_warmup/adapter_model.safetensors',
+    'models/sft_warmup/adapter_config.json',
     'data/datasets/multistep_v1/tasks.json',
     'data/datasets/multistep_v1/recipe_catalog.json',
+    'data/datasets/multistep_v1/manifest.json',
+    'data/datasets/multistep_v1/train.jsonl',
+    'data/datasets/multistep_v1/valid.jsonl',
+    'data/datasets/multistep_v1/test.jsonl',
     'data/datasets/recovery_v2/pool.json',
+    'data/datasets/recovery_v2/manifest.json',
     'data/datasets/rl_curriculum_v2/pool.json',
+    'data/datasets/rl_curriculum_v2/manifest.json',
 ]
 METRIC_FIELDS = ['update', 'task_id', 'difficulty', 'loss', 'gradient_norm', 'signal_group',
                  'success_rate', 'mean_reward', 'schema_valid_rate', 'execution_valid_rate',
@@ -49,12 +63,7 @@ def now():
     return datetime.now().astimezone().isoformat(timespec='seconds')
 
 
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for chunk in iter(lambda: f.read(1 << 20), b''):
-            h.update(chunk)
-    return h.hexdigest()
+sha256 = sha256_file
 
 
 def nonfinite_paths(value, prefix=''):
@@ -69,6 +78,265 @@ def nonfinite_paths(value, prefix=''):
         for i, v in enumerate(value):
             bad += nonfinite_paths(v, f'{prefix}[{i}]')
     return bad
+
+
+class MetricsTail:
+    """Incremental JSONL reader that only consumes newline-terminated records.
+
+    A partial trailing line left by a concurrent writer is never parsed or
+    skipped: the offset stays before it until the rest of the line arrives.
+    Complete but malformed lines are reported once and never reread. A shrunken
+    file (truncation) resets the offset and is reported explicitly.
+    """
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.offset = 0
+
+    def read(self):
+        rows, errors = [], []
+        try:
+            size = self.path.stat().st_size
+        except OSError:
+            return rows, errors
+        if size < self.offset:
+            errors.append({'event': 'metrics_truncated',
+                           'previous_offset': self.offset, 'size': size})
+            self.offset = 0
+        try:
+            handle = self.path.open('rb')
+        except OSError:
+            return rows, errors
+        with handle:
+            handle.seek(self.offset)
+            while True:
+                raw = handle.readline()
+                if not raw:
+                    break
+                if not raw.endswith(b'\n'):
+                    break  # writer may still be appending this record
+                new_offset = handle.tell()
+                stripped = raw.strip()
+                if not stripped:
+                    self.offset = new_offset
+                    continue
+                try:
+                    rows.append(json.loads(stripped.decode('utf-8')))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    errors.append({'event': 'metric_line_invalid', 'offset': new_offset,
+                                   'error': f'{type(exc).__name__}: {exc}'})
+                self.offset = new_offset
+        return rows, errors
+
+
+def read_complete_jsonl(path):
+    """Read a JSONL file that must end with a flushed newline."""
+    rows, errors = [], []
+    path = Path(path)
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        return rows, [f'{path.name}: {type(exc).__name__}: {exc}']
+    if data and not data.endswith(b'\n'):
+        errors.append(f'{path.name}: last record is not flushed (missing newline)')
+    for index, raw in enumerate(data.splitlines(), 1):
+        if not raw.strip():
+            continue
+        try:
+            rows.append(json.loads(raw.decode('utf-8')))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            errors.append(f'{path.name}: invalid record on line {index}: {type(exc).__name__}')
+    return rows, errors
+
+
+def list_new_checkpoints(run_dir, seen):
+    """Only final checkpoint directories are candidates; staging dirs are ignored."""
+    found = []
+    run_dir = Path(run_dir)
+    if not run_dir.is_dir():
+        return found
+    for directory in sorted(run_dir.iterdir()):
+        if not directory.is_dir():
+            continue
+        name = directory.name
+        if name in seen or not CHECKPOINT_NAME.match(name):
+            continue
+        seen.add(name)
+        found.append(directory)
+    return found
+
+
+def validate_pause_state(run_dir, cfg):
+    run_dir = Path(run_dir)
+    errors, details = [], {}
+    marker = run_dir / 'pause_state.json'
+    if not marker.is_file():
+        return False, details, ['pause_state.json missing']
+    try:
+        state = json.loads(marker.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        return False, details, [f'pause_state.json invalid: {type(exc).__name__}: {exc}']
+    update, name = state.get('update'), state.get('checkpoint')
+    if not isinstance(update, int) or not isinstance(name, str):
+        errors.append('pause_state.json missing integer update or checkpoint name')
+    else:
+        details.update(update=update, checkpoint=name)
+        directory = run_dir / name
+        if not directory.is_dir():
+            errors.append(f'pause checkpoint missing: {name}')
+        else:
+            info = verify_checkpoint(directory, cfg=cfg)
+            errors += info['errors']
+            if info.get('update') != update:
+                errors.append('pause checkpoint update differs from pause_state.json')
+            details['verification'] = {
+                'valid': info['valid'], 'update': info.get('update'),
+                'manifest_sha256': info.get('manifest_sha256'),
+                'adapter_sha256': info.get('adapter_sha256')}
+        rows, row_errors = read_complete_jsonl(run_dir / 'metrics.jsonl')
+        errors += row_errors
+        updates = {r.get('update') for r in rows if isinstance(r.get('update'), int)}
+        if not updates:
+            errors.append('metrics log has no complete records before pause')
+        else:
+            expected = set(range(min(updates), update + 1))
+            if not expected.issubset(updates):
+                errors.append('metrics log misses groups before the pause update')
+    details['errors'] = errors
+    return not errors, details, errors
+
+
+def validate_completion(run_dir, target, cfg, updates_seen):
+    run_dir = Path(run_dir)
+    errors, details = [], {}
+    for required in ('config.json', 'run_context.json', 'run_complete.json',
+                     'metrics.jsonl', 'rollouts.jsonl'):
+        if not (run_dir / required).is_file():
+            errors.append(f'missing {required}')
+    final = run_dir / f'checkpoint_{target}'
+    if not final.is_dir():
+        errors.append(f'missing final checkpoint checkpoint_{target}')
+    else:
+        info = verify_checkpoint(final, cfg=cfg)
+        errors += info['errors']
+        if info.get('update') != target:
+            errors.append('final checkpoint update differs from target')
+        details['final_checkpoint'] = {
+            'update': info.get('update'), 'valid': info['valid'],
+            'manifest_sha256': info.get('manifest_sha256'),
+            'adapter_sha256': info.get('adapter_sha256')}
+        if isinstance(info.get('config_sha256'), str):
+            details['config_sha256'] = info['config_sha256']
+        if isinstance(info.get('source_sha256'), str):
+            details['source_sha256'] = info['source_sha256']
+    complete = None
+    try:
+        complete = json.loads((run_dir / 'run_complete.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        errors.append(f'run_complete.json invalid: {type(exc).__name__}: {exc}')
+    if isinstance(complete, dict):
+        if complete.get('updates') != target or complete.get('last_update') != target:
+            errors.append('run_complete.json does not declare the target update')
+        if complete.get('final_checkpoint') != f'checkpoint_{target}':
+            errors.append('run_complete.json final_checkpoint mismatch')
+        if complete.get('config_sha256') != config_sha256(cfg):
+            errors.append('run_complete.json config hash differs from supervisor config')
+        if details.get('source_sha256') and complete.get('source_sha256') != details['source_sha256']:
+            errors.append('run_complete.json source hash differs from final checkpoint')
+    metrics_rows, metric_errors = read_complete_jsonl(run_dir / 'metrics.jsonl')
+    errors += metric_errors
+    updates = [r.get('update') for r in metrics_rows if isinstance(r.get('update'), int)]
+    if not updates:
+        errors.append('metrics log has no complete records')
+    else:
+        first, last = min(updates), max(updates)
+        if last != target:
+            errors.append(f'metrics last update {last} differs from target {target}')
+        if set(updates) != set(range(first, last + 1)):
+            errors.append('metrics updates are not contiguous')
+        details.update(metrics_first_update=first, metrics_rows=len(metrics_rows))
+    rollout_rows, rollout_errors = read_complete_jsonl(run_dir / 'rollouts.jsonl')
+    errors += rollout_errors
+    rollout_last = max((r.get('update') for r in rollout_rows
+                        if isinstance(r.get('update'), int)), default=None)
+    if rollout_last != target:
+        errors.append(f'rollouts last update {rollout_last} differs from target {target}')
+    missing = sorted(set(range(1, target + 1)) - set(updates_seen))
+    if missing:
+        errors.append(f'supervisor did not observe updates {missing[:5]}')
+    details['errors'] = errors
+    return not errors, details, errors
+
+
+def classify_exit(*, code, pause_ok, complete_ok, failure_present, attempts_left, resume_available):
+    """Pure exit-state decision used by Supervisor.check_exit."""
+    if code == 0 and pause_ok:
+        return 'PAUSED'
+    if code == 0 and complete_ok:
+        return 'COMPLETED'
+    if code == 0:
+        return 'INCOMPLETE'
+    if failure_present:
+        return 'FAILED'
+    if attempts_left and resume_available:
+        return 'RECOVER'
+    return 'FAILED'
+
+
+def git_output(root, *args):
+    try:
+        return subprocess.check_output(['git', *args], cwd=root, text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def write_supervisor_identity(control, root, config_path):
+    """Record the exact code/config identity before the worker starts."""
+    control, root = Path(control), Path(root)
+    config_file = Path(config_path)
+    if not config_file.is_absolute():
+        config_file = root / config_file
+    status = git_output(root, 'status', '--porcelain')
+    identity = {
+        'recorded_at': now(),
+        'root': str(root),
+        'git_available': status is not None,
+        'git_head': git_output(root, 'rev-parse', 'HEAD'),
+        'git_branch': git_output(root, 'rev-parse', '--abbrev-ref', 'HEAD'),
+        'git_dirty': None if status is None else bool(status),
+        'git_status_porcelain': status,
+        'supervisor_path': str(Path(__file__).resolve()),
+        'supervisor_sha256': sha256(Path(__file__).resolve()),
+        'config_path': str(config_file),
+        'config_sha256': sha256(config_file),
+        'config_used_sha256': sha256(control / 'config_used.json'),
+        'python_version': sys.version.split()[0],
+        'python_executable': sys.executable,
+        'os_platform': platform.platform(),
+        'workspace_patch_sha256': None,
+        'untracked_files': [],
+    }
+    try:
+        import torch
+        identity['torch_version'] = torch.__version__
+        identity['cuda_version'] = torch.version.cuda
+        identity['cuda_available'] = torch.cuda.is_available()
+    except Exception as exc:  # noqa: BLE001 - identity must still be recorded
+        identity['torch_error'] = f'{type(exc).__name__}: {exc}'
+    if status:
+        diff = subprocess.run(['git', 'diff', 'HEAD'], cwd=root, capture_output=True)
+        patch = control / 'workspace_changes.patch'
+        patch.write_bytes(diff.stdout)
+        identity['workspace_patch_sha256'] = sha256(patch)
+        identity['workspace_patch_bytes'] = len(diff.stdout)
+        untracked = git_output(root, 'ls-files', '--others', '--exclude-standard')
+        identity['untracked_files'] = untracked.splitlines() if untracked else []
+    target = control / 'supervisor_identity.json'
+    tmp = target.with_name(target.name + '.tmp')
+    tmp.write_text(json.dumps(identity, ensure_ascii=False, indent=2), encoding='utf-8')
+    os.replace(tmp, target)
+    return identity
 
 
 class Supervisor:
@@ -90,6 +358,7 @@ class Supervisor:
         diff = {k: {'supervisor_value': v, 'config_value': self.base_cfg.get(k)}
                 for k, v in cfg.items() if self.base_cfg.get(k) != v}
         (self.control / 'config_override_diff.json').write_text(json.dumps(diff, ensure_ascii=False, indent=2))
+        self.identity = write_supervisor_identity(self.control, self.root, args.config)
         self.log_handle = (self.control / 'supervisor.log').open('a', encoding='utf-8')
         self.events = (self.control / 'events.jsonl').open('a', encoding='utf-8')
         gpu_csv = self.control / 'gpu_samples.csv'
@@ -106,17 +375,24 @@ class Supervisor:
         if fresh:
             self.met_writer.writerow(['attempt', 'run_dir', *METRIC_FIELDS])
         self.checkpoint_log = (self.control / 'checkpoints.jsonl').open('a', encoding='utf-8')
-        self.protected_before = {p: sha256(self.root / p) for p in PROTECTED if (self.root / p).is_file()}
+        self.protected_before = {}
+        self.protected_missing = []
+        for path in PROTECTED:
+            candidate = self.root / path
+            if candidate.is_file():
+                self.protected_before[path] = sha256(candidate)
+            else:
+                self.protected_missing.append(path)
         self.state = 'STARTING'
         self.attempt = 0
         self.child = None
         self.run_dir = None
-        self.metrics_file = None
-        self.metrics_offset = 0
+        self.metrics_tail = None
         self.metrics_rows = 0
         self.updates_seen = set()
         self.checkpoints_seen = set()
         self.valid_checkpoints = []
+        self.checkpoint_infos = {}
         self.last_progress = time.monotonic()
         self.last_protected_check = time.monotonic()
         self.signal_groups = 0
@@ -155,6 +431,10 @@ class Supervisor:
             'median_group_seconds': sorted(self.group_seconds)[len(self.group_seconds)//2] if self.group_seconds else None,
             'latest_valid_checkpoint': self.valid_checkpoints[-1] if self.valid_checkpoints else None,
             'control_dir': str(self.control),
+            'supervisor_sha256': self.identity.get('supervisor_sha256'),
+            'git_head': self.identity.get('git_head'),
+            'git_dirty': self.identity.get('git_dirty'),
+            'identity_file': str(self.control / 'supervisor_identity.json'),
             'started_at': datetime.fromtimestamp(self.started_at).astimezone().isoformat(timespec='seconds'),
             'updated_at': now(),
         }
@@ -191,8 +471,7 @@ class Supervisor:
                 candidate = Path(text[marker + len('RUN_DIR='):].splitlines()[0].strip())
                 if candidate.exists():
                     self.run_dir = candidate
-                    self.metrics_file = self.run_dir / 'metrics.jsonl'
-                    self.metrics_offset = 0
+                    self.metrics_tail = MetricsTail(candidate / 'metrics.jsonl')
                     self.emit('run_dir', run_dir=str(self.run_dir))
                     return
 
@@ -202,21 +481,15 @@ class Supervisor:
         mfile = self.run_dir / 'metrics.jsonl'
         if not mfile.exists():
             return
-        with mfile.open('r', encoding='utf-8', errors='replace') as f:
-            f.seek(self.metrics_offset)
-            while True:
-                line = f.readline()
-                if not line:
-                    break
-                self.metrics_offset = f.tell()
-                stripped = line.strip()
-                if not stripped:
-                    continue
-                try:
-                    row = json.loads(stripped)
-                except json.JSONDecodeError:
-                    continue
-                self.record_metric(row)
+        if self.metrics_tail is None or self.metrics_tail.path != mfile:
+            self.metrics_tail = MetricsTail(mfile)
+        rows, errors = self.metrics_tail.read()
+        for error in errors:
+            fields = dict(error)
+            event = fields.pop('event')
+            self.emit(event, **fields)
+        for row in rows:
+            self.record_metric(row)
 
     def record_metric(self, row):
         self.metrics_rows += 1
@@ -245,49 +518,22 @@ class Supervisor:
     def scan_checkpoints(self):
         if not self.run_dir:
             return
-        for directory in sorted(self.run_dir.iterdir()):
-            if not directory.is_dir() or directory.name in self.checkpoints_seen:
-                continue
-            if not (directory.name.startswith('checkpoint_') or directory.name.startswith('best_')):
-                continue
-            self.checkpoints_seen.add(directory.name)
-            info = self.verify_checkpoint(directory)
+        for directory in list_new_checkpoints(self.run_dir, self.checkpoints_seen):
+            info = verify_checkpoint(directory, cfg=self.cfg)
+            info['attempt'] = self.attempt
             self.checkpoint_log.write(json.dumps(info, ensure_ascii=False) + '\n')
             self.checkpoint_log.flush()
             if info['valid']:
-                self.valid_checkpoints.append(str(directory))
-                self.emit('checkpoint_verified', path=str(directory), update=info.get('update'))
+                path = str(directory)
+                self.valid_checkpoints.append(path)
+                self.checkpoint_infos[path] = info
+                self.emit('checkpoint_verified', path=path, update=info.get('update'),
+                          manifest_sha256=info.get('manifest_sha256'),
+                          adapter_sha256=info.get('adapter_sha256'))
             else:
                 self.emit('checkpoint_invalid', path=str(directory), errors=info['errors'])
                 if 'checkpoint_pause_' not in directory.name:
                     self.request_pause(f'invalid checkpoint {directory.name}')
-
-    def verify_checkpoint(self, directory):
-        import torch
-        errors = []
-        adapter = directory / 'adapter_model.safetensors'
-        config = directory / 'adapter_config.json'
-        state = directory / 'training_state.pt'
-        info = {'path': str(directory), 'valid': False, 'errors': errors, 'time': now()}
-        for required in (adapter, config, state):
-            if not required.is_file():
-                errors.append(f'missing {required.name}')
-        if errors:
-            return info
-        info['adapter_sha256'] = sha256(adapter)
-        info['bytes'] = sum(p.stat().st_size for p in directory.rglob('*') if p.is_file())
-        try:
-            saved = torch.load(state, map_location='cpu', weights_only=True)
-            info['update'] = int(saved['update'])
-            if 'optimizer' not in saved or 'python_rng' not in saved:
-                errors.append('training_state missing optimizer/rng')
-            opt_state = saved.get('optimizer', {}).get('state', {})
-            info['optimizer_state_tensors'] = sum(
-                len(v) for v in opt_state.values() if isinstance(v, dict))
-        except Exception as exc:  # noqa: BLE001 - supervisor must log any corruption
-            errors.append(f'training_state load failed: {type(exc).__name__}: {exc}')
-        info['valid'] = not errors
-        return info
 
     def request_pause(self, reason):
         if self.args.no_pause:
@@ -305,7 +551,12 @@ class Supervisor:
     def check_protected(self):
         changed = []
         for path, expected in self.protected_before.items():
-            current = sha256(self.root / path)
+            try:
+                current = sha256(self.root / path)
+            except OSError as exc:
+                changed.append({'path': path, 'before': expected, 'after': None,
+                                'error': f'{type(exc).__name__}: {exc}'})
+                continue
             if current != expected:
                 changed.append({'path': path, 'before': expected, 'after': current})
         if changed:
@@ -314,18 +565,26 @@ class Supervisor:
 
     def latest_resume_checkpoint(self):
         best = None
-        for path in self.valid_checkpoints:
+        for path in list(self.valid_checkpoints):
             directory = Path(path)
-            if 'checkpoint_pause_' in directory.name or directory.name.startswith('checkpoint_'):
-                try:
-                    state = directory / 'training_state.pt'
-                    import torch
-                    saved = torch.load(state, map_location='cpu', weights_only=True)
-                    update = int(saved['update'])
-                except Exception:  # noqa: BLE001
-                    continue
-                if best is None or update > best[0]:
-                    best = (update, directory)
+            recorded = self.checkpoint_infos.get(path)
+            if not directory.is_dir():
+                self.emit('checkpoint_revalidation_failed', path=path,
+                          errors=['checkpoint directory disappeared'])
+                self.valid_checkpoints.remove(path)
+                self.checkpoint_infos.pop(path, None)
+                continue
+            info = verify_unchanged(directory, recorded, cfg=self.cfg)
+            if not info['valid']:
+                self.emit('checkpoint_revalidation_failed', path=path, errors=info['errors'])
+                self.valid_checkpoints.remove(path)
+                self.checkpoint_infos.pop(path, None)
+                continue
+            update = info.get('update')
+            if not isinstance(update, int):
+                continue
+            if best is None or update > best[0]:
+                best = (update, directory)
         if best and best[0] >= self.target_updates:
             return None
         return best[1] if best else None
@@ -355,7 +614,7 @@ class Supervisor:
                                           stdout=log, stderr=subprocess.STDOUT,
                                           creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
         self.run_dir = None
-        self.metrics_offset = 0
+        self.metrics_tail = None
         self.last_progress = time.monotonic()
         self.stall_reported = False
         self.pause_grace_deadline = None
@@ -366,32 +625,65 @@ class Supervisor:
         if code is None:
             return False
         self.exit_code = code
-        pause_state = (self.run_dir / 'pause_state.json') if self.run_dir else None
-        paused = bool(pause_state and pause_state.exists())
-        reached = self.updates_seen and max(self.updates_seen) >= self.target_updates
-        self.emit('child_exit', code=code, paused=paused,
-                  last_update=max(self.updates_seen) if self.updates_seen else None,
+        pause_ok, pause_details, pause_errors = (False, {}, ['no run directory'])
+        complete_ok, complete_details, complete_errors = (False, {}, ['no run directory'])
+        failure_present, failure = False, None
+        if self.run_dir:
+            pause_ok, pause_details, pause_errors = validate_pause_state(self.run_dir, self.cfg)
+            complete_ok, complete_details, complete_errors = validate_completion(
+                self.run_dir, self.target_updates, self.cfg, self.updates_seen)
+            failure_path = self.run_dir / 'failure.json'
+            failure_present = failure_path.is_file()
+            if failure_present:
+                try:
+                    failure = json.loads(failure_path.read_text(encoding='utf-8'))
+                except (OSError, ValueError):
+                    failure = {'raw': 'unreadable failure.json'}
+            if (self.run_dir / 'pause_state.json').exists() and pause_errors:
+                self.emit('pause_state_invalid', errors=pause_errors[:10])
+            if code == 0 and complete_errors:
+                self.emit('completion_check_failed', errors=complete_errors[:10])
+        pause_ok = bool(pause_ok and code == 0)
+        self.emit('child_exit', code=code, paused=pause_ok, complete=complete_ok,
+                  failure=failure, last_update=max(self.updates_seen) if self.updates_seen else None,
                   target=self.target_updates)
-        if paused:
-            self.state = 'PAUSED'
-            self.final_status = json.loads(pause_state.read_text())
-            return True
-        if reached and code == 0:
-            self.state = 'COMPLETED'
-            return True
-        if self.args.auto_resume_attempts and self.attempt < self.args.auto_resume_attempts:
+        attempts_left = bool(self.args.auto_resume_attempts
+                             and self.attempt < self.args.auto_resume_attempts)
+        resume_dir = None
+        if not failure_present and attempts_left and code != 0:
             resume_dir = self.latest_resume_checkpoint()
-            if resume_dir:
-                self.state = 'CRASHED_RECOVERING'
-                self.emit('auto_resume', from_checkpoint=str(resume_dir), exit_code=code)
-                self.spawn_child(resume_dir=str(resume_dir))
-                return False
-        self.state = 'FAILED'
+        decision = classify_exit(code=code, pause_ok=pause_ok, complete_ok=complete_ok,
+                                 failure_present=failure_present, attempts_left=attempts_left,
+                                 resume_available=resume_dir is not None)
+        if decision == 'PAUSED':
+            self.state = 'PAUSED'
+            self.final_status = {'pause': pause_details}
+            return True
+        if decision == 'COMPLETED':
+            self.state = 'COMPLETED'
+            self.final_status = {'completion': complete_details}
+            return True
+        if decision == 'RECOVER':
+            self.state = 'CRASHED_RECOVERING'
+            self.emit('auto_resume', from_checkpoint=str(resume_dir), exit_code=code)
+            self.spawn_child(resume_dir=str(resume_dir))
+            return False
+        if code == 0:
+            self.state = 'INCOMPLETE'
+            self.final_status = {'completion_errors': complete_errors[:20],
+                                 'pause_errors': pause_errors[:20]}
+        else:
+            self.state = 'FAILED'
+            self.final_status = {'failure': failure} if failure else {
+                'exit_code': code,
+                'pause_errors': pause_errors[:20],
+                'completion_errors': complete_errors[:20]}
         return True
 
     def run(self):
         self.emit('supervisor_start', python=sys.executable, hostname=socket.gethostname(),
-                  protected=self.protected_before)
+                  protected=self.protected_before, protected_missing=self.protected_missing,
+                  identity=self.identity, identity_path=str(self.control / 'supervisor_identity.json'))
         resume = self.args.resume
         self.spawn_child(resume_dir=resume)
         try:
@@ -439,10 +731,14 @@ class Supervisor:
                                          'final_exit_code': self.exit_code,
                                          'metrics_rows': self.metrics_rows,
                                          'optimizer_updates': self.signal_groups,
+                                         'final_status': self.final_status,
                                          })
-            summary['protected_changed_at_end'] = {
-                path: sha256(self.root / path) != expected
-                for path, expected in self.protected_before.items()}
+            summary['protected_changed_at_end'] = {}
+            for path, expected in self.protected_before.items():
+                try:
+                    summary['protected_changed_at_end'][path] = sha256(self.root / path) != expected
+                except OSError as exc:
+                    summary['protected_changed_at_end'][path] = f'missing: {type(exc).__name__}'
             (self.control / 'final_summary.json').write_text(
                 json.dumps(summary, ensure_ascii=False, indent=2))
             self.emit('supervisor_stop', state=self.state)
