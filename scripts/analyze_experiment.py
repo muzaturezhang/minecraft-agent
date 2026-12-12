@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,18 +28,79 @@ def read_jsonl(path):
     return rows
 
 
+def _checkpoint_update(path):
+    """Read the parent update from a checkpoint without trusting its directory name."""
+    path = Path(path)
+    if not path.is_absolute():
+        path = ROOT / path
+    manifest = path / 'checkpoint_manifest.json'
+    if manifest.is_file():
+        try:
+            data = json.loads(manifest.read_text(encoding='utf-8'))
+            if isinstance(data, dict) and isinstance(data.get('update'), int):
+                return data['update']
+        except (OSError, ValueError):
+            pass
+    state = path / 'training_state.pt'
+    if state.is_file():
+        try:
+            import torch
+            data = torch.load(state, map_location='cpu', weights_only=False)
+            if isinstance(data, dict) and isinstance(data.get('update'), int):
+                return data['update']
+        except Exception:  # noqa: BLE001 - fall back to the directory convention
+            pass
+    match = re.fullmatch(r'checkpoint(?:_pause)?_(\d+)', path.name)
+    return int(match.group(1)) if match else None
+
+
+def _resume_update(directory):
+    context_path = directory / 'run_context.json'
+    if not context_path.is_file():
+        return None, None
+    try:
+        context = json.loads(context_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None, None
+    if not isinstance(context, dict):
+        return None, None
+    resume_from = context.get('resume_from')
+    if resume_from is None:
+        return None, None
+    return resume_from, _checkpoint_update(resume_from)
+
+
 def load_metrics(run_dirs):
-    """Return accepted rows, superseded rows and per-directory attempt info."""
+    """Return accepted rows, superseded rows and per-directory attempt info.
+
+    A resumed attempt rewinds the lineage to its verified parent checkpoint,
+    even when the attempt wrote no metric rows before it stopped again.
+    """
     rows, superseded, attempts = [], [], []
     for directory in run_dirs:
         directory = Path(directory)
         file_rows = read_jsonl(directory / 'metrics.jsonl')
-        attempts.append({'run_dir': str(directory), 'rows': len(file_rows),
-                         'first_update': file_rows[0].get('update') if file_rows else None,
-                         'last_update': file_rows[-1].get('update') if file_rows else None})
+        resume_from, resume_update = _resume_update(directory)
+        attempt = {'run_dir': str(directory), 'rows': len(file_rows),
+                   'first_update': file_rows[0].get('update') if file_rows else None,
+                   'last_update': file_rows[-1].get('update') if file_rows else None,
+                   'resume_from': resume_from, 'resume_update': resume_update,
+                   'rolled_back_rows': 0, 'rolled_back_seconds': 0.0,
+                   'status': 'empty' if not file_rows else 'ok'}
+        attempts.append(attempt)
+        if resume_from is not None and resume_update is None:
+            attempt['status'] = 'resume_checkpoint_unresolved'
+            raise ValueError(f'{directory} resumes from an unreadable checkpoint: {resume_from}')
+        if resume_update is not None:
+            rolled = [r for r in rows if r.get('update', -1) > resume_update]
+            if rolled:
+                superseded.extend(rolled)
+                rows = [r for r in rows if r.get('update', -1) <= resume_update]
+                attempt['rolled_back_rows'] = len(rolled)
+                attempt['rolled_back_seconds'] = sum(r.get('seconds', 0) or 0 for r in rolled)
         for row in file_rows:
             update = row.get('update')
-            if not isinstance(update, int):
+            if type(update) is not int:
                 raise ValueError(f'{directory}/metrics.jsonl row without integer update')
             if rows and update <= rows[-1]['update']:
                 kept = [r for r in rows if r['update'] < update]
@@ -84,6 +146,9 @@ def training_summary(run_dirs):
         'mean_steps': mean('mean_steps'),
         'generated_tokens': sum(token_present) if token_present and not token_missing else None,
         'generated_tokens_missing_rows': token_missing,
+        'generated_tokens_status': ('empty' if not n else
+                                    'missing' if not token_present else
+                                    'partial' if token_missing else 'complete'),
         'total_seconds': sum(r.get('seconds', 0) for r in rows),
         'mean_seconds_per_group': mean('seconds'),
         'peak_cuda_bytes': max((r.get('peak_cuda_bytes', 0) or 0) for r in rows),
