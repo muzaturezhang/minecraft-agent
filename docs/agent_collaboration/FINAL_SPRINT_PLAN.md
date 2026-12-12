@@ -154,3 +154,14 @@ d9c73e9b973e211d035fdd88fc1a51c9146eaff7ce939b23fd355b450bd36209  A_seed_123.jso
 0c0ddfaadf950ceb3f8a566ee91c7ae9ef5ad3e6e0f3bf0a150bfb5cbbbedf22  B_seed_456.json
 5cdfa0082feea40da2d809be468183ab60746a121b98bcae83afae27d53bfe45  eval16.json
 ```
+
+### Addendum (before any new-seed result)
+
+`configs/final_sprint/eval12.json` is the exact formal 12-step evaluation
+config with only `output_root -> runs/final_sprint/eval12` changed. It is used
+for the post-training evaluations of the new seeds. No new-seed training or
+evaluation result existed when it was added.
+
+```text
+bb4cb0248d1447880881b0b6c34dc48e994e355362f83e40190b88f45d3f9c11  eval12.json
+```
