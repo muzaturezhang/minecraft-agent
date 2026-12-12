@@ -11,6 +11,7 @@ import json
 import os
 import random
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .core import (ROOT, advantages, create_run, curriculum_pool, load_config,
@@ -22,6 +23,7 @@ from .stepwise import branch_group, credit
 from .batching import length_batches, objective_items
 from .isolation import rollout_exposure
 from .pool_artifacts import isolation_for
+from .checkpointing import build_manifest, config_sha256, publish_checkpoint, write_manifest
 
 
 def rollout(policy, scene, catalog, cfg, instruction, greedy=False, ablation='none', recovery_record=None):
@@ -90,6 +92,22 @@ def evaluate(policy, scenes, catalog, cfg, ablation='none', variant=0):
     return summary, records
 
 
+def group_epilogue(*, update, total_updates, pause_file, validate, check_stop, pause):
+    """Finish a group in a fixed order: validation/best, stop thresholds, pause.
+
+    A pause request must never skip the periodic validation, best-checkpoint
+    update or the abort thresholds, and it must never turn a group that should
+    stop the run into a resumable pause.
+    """
+    if validate is not None:
+        validate()
+    check_stop()
+    if pause_file and update < total_updates and Path(pause_file).exists():
+        pause()
+        return True
+    return False
+
+
 def train(cfg, resume=None, config_path=None):
     require_remote()
     if not cfg.get('model_revision'):
@@ -155,16 +173,53 @@ def train(cfg, resume=None, config_path=None):
     (run / 'config.json').write_text(json.dumps(cfg, indent=2))
 
     def checkpoint(name, update):
-        directory = run / name
-        directory.mkdir(exist_ok=False)
-        policy.save(directory)
-        torch.save({'optimizer': optimizer.state_dict(), 'update': update,
-                    'best_success': best_success, 'config': cfg, 'python_rng': rng.getstate(),
-                    'torch_rng': torch.get_rng_state(), 'cuda_rng': torch.cuda.get_rng_state_all(),
-                    'zero_signal': zero_signal, 'no_success': no_success,
-                    'seen_scene_ids': sorted(seen_scenes),
-                    'adaptive_curriculum': adaptive.snapshot() if adaptive else None,
-                    'source_sha256': context['sha256']}, directory / 'training_state.pt')
+        def write(directory):
+            policy.save(directory)
+            torch.save({'optimizer': optimizer.state_dict(), 'update': update,
+                        'best_success': best_success, 'config': cfg, 'python_rng': rng.getstate(),
+                        'torch_rng': torch.get_rng_state(), 'cuda_rng': torch.cuda.get_rng_state_all(),
+                        'zero_signal': zero_signal, 'no_success': no_success,
+                        'seen_scene_ids': sorted(seen_scenes),
+                        'adaptive_curriculum': adaptive.snapshot() if adaptive else None,
+                        'source_sha256': context['sha256']}, directory / 'training_state.pt')
+            write_manifest(directory, build_manifest(directory, name, update, cfg, context['sha256']))
+        publish_checkpoint(run, name, write)
+
+    def run_validation(update):
+        nonlocal best_success
+        # Isolate validation RNG from subsequent training samples/generation.
+        cuda_rng, cpu_rng = torch.cuda.get_rng_state_all(), torch.get_rng_state()
+        summary, records = evaluate(policy, valid, catalog, cfg)
+        torch.cuda.set_rng_state_all(cuda_rng)
+        torch.set_rng_state(cpu_rng)
+        (run / f'validation_{update}.json').write_text(json.dumps(
+            {'metrics': summary, 'episodes': records}, ensure_ascii=False, indent=2))
+        if summary['success_rate'] > best_success:
+            best_success = summary['success_rate']
+            checkpoint(f'best_{update}', update)
+
+    def check_stop_thresholds():
+        if zero_signal >= cfg['abort_after_zero_signal_groups']:
+            raise RuntimeError('Repeated identical group returns: no learning signal. '
+                               'Inspect rollouts before increasing the training budget.')
+        if no_success >= cfg.get('abort_after_no_success_groups', 40):
+            raise RuntimeError('No completed task in recent groups. Inspect formatting/rewards '
+                               'and consider a smaller curriculum or separate SFT warm start.')
+
+    def request_pause(update):
+        checkpoint(f'checkpoint_pause_{update}', update)
+        try:
+            request = json.loads(Path(pause_file).read_text())
+        except (OSError, ValueError):
+            request = {'reason': 'unreadable pause request'}
+        target = run / 'pause_state.json'
+        target.with_name(target.name + '.tmp').write_text(json.dumps(
+            {'update': update, 'checkpoint': f'checkpoint_pause_{update}', 'request': request},
+            ensure_ascii=False, indent=2), encoding='utf-8')
+        os.replace(target.with_name(target.name + '.tmp'), target)
+        print(json.dumps({'event': 'paused_at_group_boundary', 'update': update}), flush=True)
+
+    metrics_written = 0
 
     print(f'RUN_DIR={run}', flush=True)
     pause_file = os.environ.get('MC_PAUSE_FILE')
@@ -263,39 +318,32 @@ def train(cfg, resume=None, config_path=None):
                                     'branch_episodes': [{k:v for k,v in e.items() if k!='turns'} for e in local],
                                     'episodes': [{k: v for k, v in e.items() if k != 'turns'} for e in group]},
                                    ensure_ascii=False) + '\n')
+            metrics_written += 1
             print(json.dumps(metrics), flush=True)
             if update % cfg['checkpoint_every_updates'] == 0 or update == cfg['updates']:
                 checkpoint(f'checkpoint_{update}', update)
-            # Safe group-boundary pause: persist full state, acknowledge, exit cleanly.
-            if pause_file and update < cfg['updates'] and Path(pause_file).exists():
-                checkpoint(f'checkpoint_pause_{update}', update)
-                try:
-                    request = json.loads(Path(pause_file).read_text())
-                except (OSError, ValueError):
-                    request = {'reason': 'unreadable pause request'}
-                (run / 'pause_state.json').write_text(json.dumps(
-                    {'update': update, 'checkpoint': f'checkpoint_pause_{update}',
-                     'request': request}, ensure_ascii=False, indent=2))
-                print(json.dumps({'event': 'paused_at_group_boundary', 'update': update}),
-                      flush=True)
+            paused = group_epilogue(
+                update=update, total_updates=cfg['updates'], pause_file=pause_file,
+                validate=(lambda u=update: run_validation(u))
+                if update % cfg['validation']['every_updates'] == 0 else None,
+                check_stop=check_stop_thresholds,
+                pause=lambda u=update: request_pause(u))
+            if paused:
                 return run
-            if update % cfg['validation']['every_updates'] == 0:
-                # Isolate validation RNG from subsequent training samples/generation.
-                cuda_rng, cpu_rng = torch.cuda.get_rng_state_all(), torch.get_rng_state()
-                summary, records = evaluate(policy, valid, catalog, cfg)
-                torch.cuda.set_rng_state_all(cuda_rng)
-                torch.set_rng_state(cpu_rng)
-                (run / f'validation_{update}.json').write_text(json.dumps(
-                    {'metrics': summary, 'episodes': records}, ensure_ascii=False, indent=2))
-                if summary['success_rate'] > best_success:
-                    best_success = summary['success_rate']
-                    checkpoint(f'best_{update}', update)
-            if zero_signal >= cfg['abort_after_zero_signal_groups']:
-                raise RuntimeError('Repeated identical group returns: no learning signal. '
-                                   'Inspect rollouts before increasing the training budget.')
-            if no_success >= cfg.get('abort_after_no_success_groups', 40):
-                raise RuntimeError('No completed task in recent groups. Inspect formatting/rewards '
-                                   'and consider a smaller curriculum or separate SFT warm start.')
+        complete = {
+            'completed_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'updates': cfg['updates'],
+            'first_update': start,
+            'last_update': cfg['updates'],
+            'metrics_rows': metrics_written,
+            'rollouts_rows': metrics_written,
+            'config_sha256': config_sha256(cfg),
+            'source_sha256': context['sha256'],
+            'final_checkpoint': f'checkpoint_{cfg["updates"]}',
+        }
+        complete_tmp = run / 'run_complete.json.tmp'
+        complete_tmp.write_text(json.dumps(complete, ensure_ascii=False, indent=2), encoding='utf-8')
+        os.replace(complete_tmp, run / 'run_complete.json')
     except Exception as exc:
         (run / 'failure.json').write_text(json.dumps({'type': type(exc).__name__, 'error': str(exc)}))
         raise
