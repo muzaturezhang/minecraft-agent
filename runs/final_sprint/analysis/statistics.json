@@ -1,0 +1,1789 @@
+{
+  "manifest": "runs/final_sprint/analysis/manifest.json",
+  "manifest_sha256": "1f64278a895778a3ed0e82fa4eeb2f5c7a6292164d861fb53d32ab81960d2e36",
+  "entries": [
+    {
+      "label": "baseline_seed42",
+      "role": "baseline",
+      "seed": 42,
+      "eval12_path": "outputs\\rl_evaluation\\2026-12-12_025237_evaluation\\evaluation.json",
+      "eval12_sha256": "a2021a6451b085432d6f846604b8f5e2d31974e322aff3fdca2a76f457cdedf3",
+      "scenarios": 150,
+      "success_count": 116,
+      "success_rate": 0.7733333333333333,
+      "mean_steps": 6.96,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7021072796934866,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.966666666666667
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 46,
+          "success_rate": 0.7666666666666667,
+          "mean_steps": 7.533333333333333
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 40,
+          "success_rate": 0.6666666666666666,
+          "mean_steps": 8.383333333333333
+        }
+      },
+      "eval12_replicates": [
+        {
+          "path": "outputs\\rl_evaluation\\2026-12-12_025237_evaluation\\evaluation.json",
+          "sha256": "a2021a6451b085432d6f846604b8f5e2d31974e322aff3fdca2a76f457cdedf3",
+          "scenarios": 150,
+          "success_count": 116,
+          "success_rate": 0.7733333333333333,
+          "mean_steps": 6.96,
+          "mean_reward": 0.5674000000000005,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7021072796934866,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.966666666666667
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 46,
+              "success_rate": 0.7666666666666667,
+              "mean_steps": 7.533333333333333
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 40,
+              "success_rate": 0.6666666666666666,
+              "mean_steps": 8.383333333333333
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval12_repeat\\2026-12-12_182522_evaluation\\evaluation.json",
+          "sha256": "e2449cb9880c0deb610c3b08ffa78395b2f4508ddc071a87d03e8169d359c831",
+          "scenarios": 150,
+          "success_count": 118,
+          "success_rate": 0.7866666666666666,
+          "mean_steps": 7.0,
+          "mean_reward": 0.5780000000000005,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.700952380952381,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.933333333333333
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 46,
+              "success_rate": 0.7666666666666667,
+              "mean_steps": 7.65
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 42,
+              "success_rate": 0.7,
+              "mean_steps": 8.383333333333333
+            }
+          }
+        }
+      ],
+      "success_counts_12": [
+        116,
+        118
+      ],
+      "success_count_12_mean": 117,
+      "success_rate_12_mean": 0.78,
+      "mean_steps_12_mean": 6.98,
+      "schema_valid_rate_12_mean": 1.0,
+      "execution_valid_rate_12_mean": 0.7015,
+      "replicate_task_flips": {
+        "count": 4,
+        "first_replicate_only_success": [
+          "valid_main_D_iron_ingot_L2_001"
+        ],
+        "second_replicate_only_success": [
+          "valid_main_B_furnace_L2_003",
+          "valid_main_C_iron_pickaxe_L2_001",
+          "valid_main_C_stone_pickaxe_L2_000"
+        ]
+      },
+      "eval16_path": "runs\\final_sprint\\eval16\\2026-12-12_173353_evaluation\\evaluation.json",
+      "eval16_sha256": "46af8de3432293ca9853a7c0d0ad6a54f3aae2b61da0fe34fa2bc7c9671705e9",
+      "success_count16": 122,
+      "success_rate16": 0.8133333333333334,
+      "mean_steps16": 7.766666666666667,
+      "schema_valid_rate16": 1.0,
+      "execution_valid_rate16": 0.6738197424892703,
+      "by_difficulty16": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.933333333333333
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 48,
+          "success_rate": 0.8,
+          "mean_steps": 8.4
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 44,
+          "success_rate": 0.7333333333333333,
+          "mean_steps": 9.55
+        }
+      },
+      "eval16_replicates": [
+        {
+          "path": "runs\\final_sprint\\eval16\\2026-12-12_173353_evaluation\\evaluation.json",
+          "sha256": "46af8de3432293ca9853a7c0d0ad6a54f3aae2b61da0fe34fa2bc7c9671705e9",
+          "scenarios": 150,
+          "success_count": 122,
+          "success_rate": 0.8133333333333334,
+          "mean_steps": 7.766666666666667,
+          "mean_reward": 0.5550000000000003,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6738197424892703,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.933333333333333
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 48,
+              "success_rate": 0.8,
+              "mean_steps": 8.4
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 44,
+              "success_rate": 0.7333333333333333,
+              "mean_steps": 9.55
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval16_repeat\\2026-12-12_191245_evaluation\\evaluation.json",
+          "sha256": "3daf87fe82041ca24f1434246553665a42b0f58e02df12654465523ce333725f",
+          "scenarios": 150,
+          "success_count": 121,
+          "success_rate": 0.8066666666666666,
+          "mean_steps": 7.766666666666667,
+          "mean_reward": 0.5390000000000004,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6609442060085837,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.8666666666666667
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 48,
+              "success_rate": 0.8,
+              "mean_steps": 8.566666666666666
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 43,
+              "success_rate": 0.7166666666666667,
+              "mean_steps": 9.416666666666666
+            }
+          }
+        }
+      ],
+      "success_counts_16": [
+        122,
+        121
+      ],
+      "success_count_16_mean": 121.5,
+      "success_rate_16_mean": 0.81,
+      "mean_steps_16_mean": 7.7667
+    },
+    {
+      "label": "A_seed42",
+      "role": "A",
+      "seed": 42,
+      "eval12_path": "outputs\\rl_evaluation\\2026-12-12_040230_evaluation\\evaluation.json",
+      "eval12_sha256": "ed31379c7e33055b282a6e79455993101199df214cd4d21df744c361a34f8c4c",
+      "scenarios": 150,
+      "success_count": 119,
+      "success_rate": 0.7933333333333333,
+      "mean_steps": 6.92,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.661849710982659,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.6666666666666665
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 48,
+          "success_rate": 0.8,
+          "mean_steps": 7.3
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 41,
+          "success_rate": 0.6833333333333333,
+          "mean_steps": 8.666666666666666
+        }
+      },
+      "eval12_replicates": [
+        {
+          "path": "outputs\\rl_evaluation\\2026-12-12_040230_evaluation\\evaluation.json",
+          "sha256": "ed31379c7e33055b282a6e79455993101199df214cd4d21df744c361a34f8c4c",
+          "scenarios": 150,
+          "success_count": 119,
+          "success_rate": 0.7933333333333333,
+          "mean_steps": 6.92,
+          "mean_reward": 0.5671333333333335,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.661849710982659,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.6666666666666665
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 48,
+              "success_rate": 0.8,
+              "mean_steps": 7.3
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 41,
+              "success_rate": 0.6833333333333333,
+              "mean_steps": 8.666666666666666
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval12_repeat\\2026-12-12_184133_evaluation\\evaluation.json",
+          "sha256": "b6ea95c5699c87de066224063c17fbd1e4779731a41160ac884513ab907e45e8",
+          "scenarios": 150,
+          "success_count": 118,
+          "success_rate": 0.7866666666666666,
+          "mean_steps": 6.94,
+          "mean_reward": 0.5572666666666668,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6580211335254563,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.7
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 47,
+              "success_rate": 0.7833333333333333,
+              "mean_steps": 7.25
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 41,
+              "success_rate": 0.6833333333333333,
+              "mean_steps": 8.75
+            }
+          }
+        }
+      ],
+      "success_counts_12": [
+        119,
+        118
+      ],
+      "success_count_12_mean": 118.5,
+      "success_rate_12_mean": 0.79,
+      "mean_steps_12_mean": 6.93,
+      "schema_valid_rate_12_mean": 1.0,
+      "execution_valid_rate_12_mean": 0.6599,
+      "replicate_task_flips": {
+        "count": 3,
+        "first_replicate_only_success": [
+          "valid_main_A_coal_L1_001",
+          "valid_main_B_furnace_L2_000"
+        ],
+        "second_replicate_only_success": [
+          "valid_main_B_furnace_L2_004"
+        ]
+      },
+      "eval16_path": "runs\\final_sprint\\eval16\\2026-12-12_175139_evaluation\\evaluation.json",
+      "eval16_sha256": "96bf862828cdf85ec69426221460481f8daf8727d175ba89173c0610fffd02ad",
+      "success_count16": 118,
+      "success_rate16": 0.7866666666666666,
+      "mean_steps16": 7.906666666666666,
+      "schema_valid_rate16": 1.0,
+      "execution_valid_rate16": 0.6037099494097807,
+      "by_difficulty16": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.7333333333333334
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 47,
+          "success_rate": 0.7833333333333333,
+          "mean_steps": 8.183333333333334
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 41,
+          "success_rate": 0.6833333333333333,
+          "mean_steps": 10.216666666666667
+        }
+      },
+      "eval16_replicates": [
+        {
+          "path": "runs\\final_sprint\\eval16\\2026-12-12_175139_evaluation\\evaluation.json",
+          "sha256": "96bf862828cdf85ec69426221460481f8daf8727d175ba89173c0610fffd02ad",
+          "scenarios": 150,
+          "success_count": 118,
+          "success_rate": 0.7866666666666666,
+          "mean_steps": 7.906666666666666,
+          "mean_reward": 0.4762666666666664,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6037099494097807,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.7333333333333334
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 47,
+              "success_rate": 0.7833333333333333,
+              "mean_steps": 8.183333333333334
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 41,
+              "success_rate": 0.6833333333333333,
+              "mean_steps": 10.216666666666667
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval16_repeat\\2026-12-12_193105_evaluation\\evaluation.json",
+          "sha256": "45b66a159dccd0b5d5f114c1a8a87d63ee888a90ef43f85b0e727e9599640bdc",
+          "scenarios": 150,
+          "success_count": 119,
+          "success_rate": 0.7933333333333333,
+          "mean_steps": 7.833333333333333,
+          "mean_reward": 0.49100000000000005,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6119148936170212,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.7
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 47,
+              "success_rate": 0.7833333333333333,
+              "mean_steps": 8.166666666666666
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 42,
+              "success_rate": 0.7,
+              "mean_steps": 10.066666666666666
+            }
+          }
+        }
+      ],
+      "success_counts_16": [
+        118,
+        119
+      ],
+      "success_count_16_mean": 118.5,
+      "success_rate_16_mean": 0.79,
+      "mean_steps_16_mean": 7.87
+    },
+    {
+      "label": "B_seed42",
+      "role": "B",
+      "seed": 42,
+      "eval12_path": "outputs\\rl_evaluation\\2026-12-12_050819_evaluation\\evaluation.json",
+      "eval12_sha256": "7593562183c307b91aaf33834edeae9880d072c6764a9da76d5818f7d563c943",
+      "scenarios": 150,
+      "success_count": 120,
+      "success_rate": 0.8,
+      "mean_steps": 6.9,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6763285024154589,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.7666666666666666
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 50,
+          "success_rate": 0.8333333333333334,
+          "mean_steps": 7.166666666666667
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 40,
+          "success_rate": 0.6666666666666666,
+          "mean_steps": 8.7
+        }
+      },
+      "eval12_replicates": [
+        {
+          "path": "outputs\\rl_evaluation\\2026-12-12_050819_evaluation\\evaluation.json",
+          "sha256": "7593562183c307b91aaf33834edeae9880d072c6764a9da76d5818f7d563c943",
+          "scenarios": 150,
+          "success_count": 120,
+          "success_rate": 0.8,
+          "mean_steps": 6.9,
+          "mean_reward": 0.5783333333333334,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6763285024154589,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.7666666666666666
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 50,
+              "success_rate": 0.8333333333333334,
+              "mean_steps": 7.166666666666667
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 40,
+              "success_rate": 0.6666666666666666,
+              "mean_steps": 8.7
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval12_repeat\\2026-12-12_185756_evaluation\\evaluation.json",
+          "sha256": "cdf61ee7d31c3e235a36441506b8f92fb846d2634d95cdf7015b33e7ffbd08c4",
+          "scenarios": 150,
+          "success_count": 121,
+          "success_rate": 0.8066666666666666,
+          "mean_steps": 6.833333333333333,
+          "mean_reward": 0.5886666666666667,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6790243902439025,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.7666666666666666
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 49,
+              "success_rate": 0.8166666666666667,
+              "mean_steps": 7.183333333333334
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 42,
+              "success_rate": 0.7,
+              "mean_steps": 8.516666666666667
+            }
+          }
+        }
+      ],
+      "success_counts_12": [
+        120,
+        121
+      ],
+      "success_count_12_mean": 120.5,
+      "success_rate_12_mean": 0.8033,
+      "mean_steps_12_mean": 6.8667,
+      "schema_valid_rate_12_mean": 1.0,
+      "execution_valid_rate_12_mean": 0.6777,
+      "replicate_task_flips": {
+        "count": 3,
+        "first_replicate_only_success": [
+          "valid_main_B_crafting_table_L1_005"
+        ],
+        "second_replicate_only_success": [
+          "valid_main_B_torch_L2_003",
+          "valid_main_C_stone_axe_L2_003"
+        ]
+      },
+      "eval16_path": "runs\\final_sprint\\eval16\\2026-12-12_180825_evaluation\\evaluation.json",
+      "eval16_sha256": "3cbb9c10f0ba53262216cfd9dbeacb29bf32a12e501aad9f52ea914eb196458d",
+      "success_count16": 123,
+      "success_rate16": 0.82,
+      "mean_steps16": 7.6866666666666665,
+      "schema_valid_rate16": 1.0,
+      "execution_valid_rate16": 0.6374674761491761,
+      "by_difficulty16": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.7333333333333334
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 49,
+          "success_rate": 0.8166666666666667,
+          "mean_steps": 7.966666666666667
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 44,
+          "success_rate": 0.7333333333333333,
+          "mean_steps": 9.883333333333333
+        }
+      },
+      "eval16_replicates": [
+        {
+          "path": "runs\\final_sprint\\eval16\\2026-12-12_180825_evaluation\\evaluation.json",
+          "sha256": "3cbb9c10f0ba53262216cfd9dbeacb29bf32a12e501aad9f52ea914eb196458d",
+          "scenarios": 150,
+          "success_count": 123,
+          "success_rate": 0.82,
+          "mean_steps": 7.6866666666666665,
+          "mean_reward": 0.5381333333333335,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6374674761491761,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.7333333333333334
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 49,
+              "success_rate": 0.8166666666666667,
+              "mean_steps": 7.966666666666667
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 44,
+              "success_rate": 0.7333333333333333,
+              "mean_steps": 9.883333333333333
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval16_repeat\\2026-12-12_194822_evaluation\\evaluation.json",
+          "sha256": "679b93f7e92620306e5e7eb84686c7ed562f212122314f184d5dfc4c768aed37",
+          "scenarios": 150,
+          "success_count": 124,
+          "success_rate": 0.8266666666666667,
+          "mean_steps": 7.666666666666667,
+          "mean_reward": 0.5453333333333334,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6365217391304347,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.7666666666666666
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 50,
+              "success_rate": 0.8333333333333334,
+              "mean_steps": 7.9
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 44,
+              "success_rate": 0.7333333333333333,
+              "mean_steps": 9.883333333333333
+            }
+          }
+        }
+      ],
+      "success_counts_16": [
+        123,
+        124
+      ],
+      "success_count_16_mean": 123.5,
+      "success_rate_16_mean": 0.8233,
+      "mean_steps_16_mean": 7.6767
+    },
+    {
+      "label": "A_seed123",
+      "role": "A",
+      "seed": 123,
+      "eval12_path": "runs\\final_sprint\\eval12\\2026-12-12_215505_evaluation\\evaluation.json",
+      "eval12_sha256": "4245d036a2d1c3f7f189e97b439b2f18d83a82c3fe347771b349d98d1cdb6e04",
+      "scenarios": 150,
+      "success_count": 123,
+      "success_rate": 0.82,
+      "mean_steps": 6.7,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6955223880597015,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.8666666666666667
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 49,
+          "success_rate": 0.8166666666666667,
+          "mean_steps": 6.666666666666667
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 44,
+          "success_rate": 0.7333333333333333,
+          "mean_steps": 8.65
+        }
+      },
+      "eval12_replicates": [
+        {
+          "path": "runs\\final_sprint\\eval12\\2026-12-12_215505_evaluation\\evaluation.json",
+          "sha256": "4245d036a2d1c3f7f189e97b439b2f18d83a82c3fe347771b349d98d1cdb6e04",
+          "scenarios": 150,
+          "success_count": 123,
+          "success_rate": 0.82,
+          "mean_steps": 6.7,
+          "mean_reward": 0.617666666666667,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6955223880597015,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.8666666666666667
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 49,
+              "success_rate": 0.8166666666666667,
+              "mean_steps": 6.666666666666667
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 44,
+              "success_rate": 0.7333333333333333,
+              "mean_steps": 8.65
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval12_repeat\\2026-12-12_220839_evaluation\\evaluation.json",
+          "sha256": "1fcd791bfe92e1b52e41f2f4a07bdb1430696d4e1ae824740116644e0c325ddd",
+          "scenarios": 150,
+          "success_count": 123,
+          "success_rate": 0.82,
+          "mean_steps": 6.773333333333333,
+          "mean_reward": 0.617266666666667,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6978346456692913,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.966666666666667
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 49,
+              "success_rate": 0.8166666666666667,
+              "mean_steps": 6.833333333333333
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 44,
+              "success_rate": 0.7333333333333333,
+              "mean_steps": 8.616666666666667
+            }
+          }
+        }
+      ],
+      "success_counts_12": [
+        123,
+        123
+      ],
+      "success_count_12_mean": 123,
+      "success_rate_12_mean": 0.82,
+      "mean_steps_12_mean": 6.7367,
+      "schema_valid_rate_12_mean": 1.0,
+      "execution_valid_rate_12_mean": 0.6967,
+      "replicate_task_flips": {
+        "count": 2,
+        "first_replicate_only_success": [
+          "valid_main_C_stone_pickaxe_L2_001"
+        ],
+        "second_replicate_only_success": [
+          "valid_main_B_furnace_L2_003"
+        ]
+      },
+      "training": {
+        "run_dir": "runs\\final_sprint\\A_seed_123\\2026-12-12_201217",
+        "metrics_rows": 100,
+        "optimizer_steps": 100,
+        "generated_tokens": 85274,
+        "wall_seconds_sum": 2717.2649999999703,
+        "signal_groups": 100,
+        "train_success_rate_mean": 0.72,
+        "train_success_rate_first10": 0.775,
+        "train_success_rate_last10": 0.8,
+        "train_mean_steps_mean": 6.8975,
+        "final_checkpoint": "checkpoint_100",
+        "final_adapter_sha256": "e61ec75585836c7a5c20d3575446aac68db76e9adfa466222c0c959c00c3f5f6",
+        "final_manifest_sha256": "385402975356bccce36fe968c8b6982db8c89c962d033697024ad045f332184c",
+        "checkpoint_valid": true,
+        "run_id": "341991eadd9a411bac6db5f2f1fd0f4b"
+      }
+    },
+    {
+      "label": "A_seed456",
+      "role": "A",
+      "seed": 456,
+      "eval12_path": "runs\\final_sprint\\eval12\\2026-12-13_002741_evaluation\\evaluation.json",
+      "eval12_sha256": "226a019c21105d010c907e6224e1a6c566c8e5046187c197d64605d35db8e0f2",
+      "scenarios": 150,
+      "success_count": 121,
+      "success_rate": 0.8066666666666666,
+      "mean_steps": 6.8,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 3.2
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 47,
+          "success_rate": 0.7833333333333333,
+          "mean_steps": 7.3
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 44,
+          "success_rate": 0.7333333333333333,
+          "mean_steps": 8.1
+        }
+      },
+      "eval12_replicates": [
+        {
+          "path": "runs\\final_sprint\\eval12\\2026-12-13_002741_evaluation\\evaluation.json",
+          "sha256": "226a019c21105d010c907e6224e1a6c566c8e5046187c197d64605d35db8e0f2",
+          "scenarios": 150,
+          "success_count": 121,
+          "success_rate": 0.8066666666666666,
+          "mean_steps": 6.8,
+          "mean_reward": 0.6026666666666669,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 3.2
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 47,
+              "success_rate": 0.7833333333333333,
+              "mean_steps": 7.3
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 44,
+              "success_rate": 0.7333333333333333,
+              "mean_steps": 8.1
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval12_repeat\\2026-12-13_004130_evaluation\\evaluation.json",
+          "sha256": "939ab4a2554be6856f8034fb0cab61db2b58d2a229e8ed78a5985686603e4fbe",
+          "scenarios": 150,
+          "success_count": 122,
+          "success_rate": 0.8133333333333334,
+          "mean_steps": 6.8133333333333335,
+          "mean_reward": 0.6088666666666668,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6966731898238747,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 3.066666666666667
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 47,
+              "success_rate": 0.7833333333333333,
+              "mean_steps": 7.383333333333334
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 45,
+              "success_rate": 0.75,
+              "mean_steps": 8.116666666666667
+            }
+          }
+        }
+      ],
+      "success_counts_12": [
+        121,
+        122
+      ],
+      "success_count_12_mean": 121.5,
+      "success_rate_12_mean": 0.81,
+      "mean_steps_12_mean": 6.8067,
+      "schema_valid_rate_12_mean": 1.0,
+      "execution_valid_rate_12_mean": 0.6983,
+      "replicate_task_flips": {
+        "count": 1,
+        "first_replicate_only_success": [],
+        "second_replicate_only_success": [
+          "valid_main_D_iron_ingot_L2_000"
+        ]
+      },
+      "training": {
+        "run_dir": "runs\\final_sprint\\A_seed_456\\2026-12-12_222229",
+        "metrics_rows": 100,
+        "optimizer_steps": 97,
+        "generated_tokens": 86131,
+        "wall_seconds_sum": 2663.2369999999937,
+        "signal_groups": 97,
+        "train_success_rate_mean": 0.765,
+        "train_success_rate_first10": 0.875,
+        "train_success_rate_last10": 0.675,
+        "train_mean_steps_mean": 6.8525,
+        "final_checkpoint": "checkpoint_100",
+        "final_adapter_sha256": "bebd3b81f843f788fb0e9b255d2398d61c1504c3cbbf1622721b60825d45a661",
+        "final_manifest_sha256": "29bfabeda70af5fadf5e529461162ee3b2f12e59cb42711983e55d8d42572027",
+        "checkpoint_valid": true,
+        "run_id": "d71c45e9abff4bcb9df0440738f5bba2"
+      }
+    },
+    {
+      "label": "B_seed123",
+      "role": "B",
+      "seed": 123,
+      "eval12_path": "runs\\final_sprint\\eval12\\2026-12-12_231241_evaluation\\evaluation.json",
+      "eval12_sha256": "859b1dd3ef1d0c8e54d6d4c4fcf99ffbc962657e1a58c66b59d0d7f8334a8a1f",
+      "scenarios": 150,
+      "success_count": 118,
+      "success_rate": 0.7866666666666666,
+      "mean_steps": 7.086666666666667,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7187206020696143,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 3.033333333333333
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 48,
+          "success_rate": 0.8,
+          "mean_steps": 7.65
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 40,
+          "success_rate": 0.6666666666666666,
+          "mean_steps": 8.55
+        }
+      },
+      "eval12_replicates": [
+        {
+          "path": "runs\\final_sprint\\eval12\\2026-12-12_231241_evaluation\\evaluation.json",
+          "sha256": "859b1dd3ef1d0c8e54d6d4c4fcf99ffbc962657e1a58c66b59d0d7f8334a8a1f",
+          "scenarios": 150,
+          "success_count": 118,
+          "success_rate": 0.7866666666666666,
+          "mean_steps": 7.086666666666667,
+          "mean_reward": 0.5841333333333335,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7187206020696143,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 3.033333333333333
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 48,
+              "success_rate": 0.8,
+              "mean_steps": 7.65
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 40,
+              "success_rate": 0.6666666666666666,
+              "mean_steps": 8.55
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval12_repeat\\2026-12-12_232655_evaluation\\evaluation.json",
+          "sha256": "7b1323a92647a02c5ab9afb52664f301c93727ab433760c9c55cd744fe4ada87",
+          "scenarios": 150,
+          "success_count": 115,
+          "success_rate": 0.7666666666666667,
+          "mean_steps": 7.073333333333333,
+          "mean_reward": 0.5592666666666669,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.708765315739868,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 2.933333333333333
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 46,
+              "success_rate": 0.7666666666666667,
+              "mean_steps": 7.716666666666667
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 39,
+              "success_rate": 0.65,
+              "mean_steps": 8.5
+            }
+          }
+        }
+      ],
+      "success_counts_12": [
+        118,
+        115
+      ],
+      "success_count_12_mean": 116.5,
+      "success_rate_12_mean": 0.7767,
+      "mean_steps_12_mean": 7.08,
+      "schema_valid_rate_12_mean": 1.0,
+      "execution_valid_rate_12_mean": 0.7137,
+      "replicate_task_flips": {
+        "count": 3,
+        "first_replicate_only_success": [
+          "valid_main_A_coal_L1_001",
+          "valid_main_B_crafting_table_L1_005",
+          "valid_main_C_iron_pickaxe_L2_001"
+        ],
+        "second_replicate_only_success": []
+      },
+      "training": {
+        "run_dir": "runs\\final_sprint\\B_seed_123\\2026-12-12_210324",
+        "metrics_rows": 100,
+        "optimizer_steps": 92,
+        "generated_tokens": 86466,
+        "wall_seconds_sum": 2742.6389999999956,
+        "signal_groups": 92,
+        "train_success_rate_mean": 0.7375,
+        "train_success_rate_first10": 0.95,
+        "train_success_rate_last10": 0.625,
+        "train_mean_steps_mean": 6.62,
+        "final_checkpoint": "checkpoint_100",
+        "final_adapter_sha256": "917042618bf21c30dc504ca48a8988caa9ef438ea55b366079e2223d316b40dd",
+        "final_manifest_sha256": "c6097dfe069a78828b7ded916bd620e5f721fdd88cf6171c02fd30561dfc868b",
+        "checkpoint_valid": true,
+        "run_id": "96839cb59a91451cb6201dd8d0f5c44e"
+      }
+    },
+    {
+      "label": "B_seed456",
+      "role": "B",
+      "seed": 456,
+      "eval12_path": "runs\\final_sprint\\eval12\\2026-12-13_005524_evaluation\\evaluation.json",
+      "eval12_sha256": "ef02d9d8c40f2e49090e80cbb31adca27eb1ee9dc5140a3030c6b3b76fd4ddea",
+      "scenarios": 150,
+      "success_count": 121,
+      "success_rate": 0.8066666666666666,
+      "mean_steps": 6.786666666666667,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7151277013752456,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_count": 30,
+          "success_rate": 1.0,
+          "mean_steps": 3.1333333333333333
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_count": 49,
+          "success_rate": 0.8166666666666667,
+          "mean_steps": 7.033333333333333
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_count": 42,
+          "success_rate": 0.7,
+          "mean_steps": 8.366666666666667
+        }
+      },
+      "eval12_replicates": [
+        {
+          "path": "runs\\final_sprint\\eval12\\2026-12-13_005524_evaluation\\evaluation.json",
+          "sha256": "ef02d9d8c40f2e49090e80cbb31adca27eb1ee9dc5140a3030c6b3b76fd4ddea",
+          "scenarios": 150,
+          "success_count": 121,
+          "success_rate": 0.8066666666666666,
+          "mean_steps": 6.786666666666667,
+          "mean_reward": 0.6178000000000003,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7151277013752456,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 3.1333333333333333
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 49,
+              "success_rate": 0.8166666666666667,
+              "mean_steps": 7.033333333333333
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 42,
+              "success_rate": 0.7,
+              "mean_steps": 8.366666666666667
+            }
+          }
+        },
+        {
+          "path": "runs\\final_sprint\\eval12_repeat\\2026-12-13_010909_evaluation\\evaluation.json",
+          "sha256": "851ebd44c68406ea3de5a08e8594590acdd549961904417c4d118940e7824da7",
+          "scenarios": 150,
+          "success_count": 121,
+          "success_rate": 0.8066666666666666,
+          "mean_steps": 6.766666666666667,
+          "mean_reward": 0.6160000000000003,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7123152709359606,
+          "by_difficulty": {
+            "L0": {
+              "scenarios": 30,
+              "success_count": 30,
+              "success_rate": 1.0,
+              "mean_steps": 3.0
+            },
+            "L1": {
+              "scenarios": 60,
+              "success_count": 49,
+              "success_rate": 0.8166666666666667,
+              "mean_steps": 6.95
+            },
+            "L2": {
+              "scenarios": 60,
+              "success_count": 42,
+              "success_rate": 0.7,
+              "mean_steps": 8.466666666666667
+            }
+          }
+        }
+      ],
+      "success_counts_12": [
+        121,
+        121
+      ],
+      "success_count_12_mean": 121,
+      "success_rate_12_mean": 0.8067,
+      "mean_steps_12_mean": 6.7767,
+      "schema_valid_rate_12_mean": 1.0,
+      "execution_valid_rate_12_mean": 0.7137,
+      "replicate_task_flips": {
+        "count": 0,
+        "first_replicate_only_success": [],
+        "second_replicate_only_success": []
+      },
+      "training": {
+        "run_dir": "runs\\final_sprint\\B_seed_456\\2026-12-12_234117",
+        "metrics_rows": 100,
+        "optimizer_steps": 95,
+        "generated_tokens": 79010,
+        "wall_seconds_sum": 2431.5470000000205,
+        "signal_groups": 95,
+        "train_success_rate_mean": 0.7525,
+        "train_success_rate_first10": 0.875,
+        "train_success_rate_last10": 0.525,
+        "train_mean_steps_mean": 6.345,
+        "final_checkpoint": "checkpoint_100",
+        "final_adapter_sha256": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+        "final_manifest_sha256": "295b96e42f70b54851335618452ab66781d795f1271057c12c37550557b30471",
+        "checkpoint_valid": true,
+        "run_id": "ef3f072f899c450bbfd8a7061db7745c"
+      }
+    }
+  ],
+  "groups": {
+    "baseline": {
+      "seeds": [
+        42
+      ],
+      "success_counts_12_by_seed": {
+        "42": [
+          116,
+          118
+        ]
+      },
+      "success_count_12_mean_by_seed": {
+        "42": 117
+      },
+      "success_rate_12_mean_by_seed": {
+        "42": 0.78
+      },
+      "success_rate_summary": {
+        "n": 1,
+        "values": [
+          0.78
+        ],
+        "mean": 0.78,
+        "std_sample": null,
+        "ci95_t": null
+      },
+      "mean_steps_by_seed": {
+        "42": 6.98
+      },
+      "mean_steps_summary": {
+        "n": 1,
+        "values": [
+          6.98
+        ],
+        "mean": 6.98,
+        "std_sample": null,
+        "ci95_t": null
+      },
+      "execution_valid_rate_by_seed": {
+        "42": 0.7015
+      },
+      "difficulty": {
+        "L0": {
+          "success_counts": {
+            "42": 30
+          },
+          "success_rate_summary": {
+            "n": 1,
+            "values": [
+              1.0
+            ],
+            "mean": 1.0,
+            "std_sample": null,
+            "ci95_t": null
+          }
+        },
+        "L1": {
+          "success_counts": {
+            "42": 46
+          },
+          "success_rate_summary": {
+            "n": 1,
+            "values": [
+              0.7666666666666667
+            ],
+            "mean": 0.7666666666666667,
+            "std_sample": null,
+            "ci95_t": null
+          }
+        },
+        "L2": {
+          "success_counts": {
+            "42": 40
+          },
+          "success_rate_summary": {
+            "n": 1,
+            "values": [
+              0.6666666666666666
+            ],
+            "mean": 0.6666666666666666,
+            "std_sample": null,
+            "ci95_t": null
+          }
+        }
+      },
+      "success_counts_16_by_seed": {
+        "42": [
+          122,
+          121
+        ]
+      },
+      "success_rate_16_mean_by_seed": {
+        "42": 0.81
+      },
+      "success_rate_16_summary": {
+        "n": 1,
+        "values": [
+          0.81
+        ],
+        "mean": 0.81,
+        "std_sample": null,
+        "ci95_t": null
+      }
+    },
+    "A": {
+      "seeds": [
+        42,
+        123,
+        456
+      ],
+      "success_counts_12_by_seed": {
+        "42": [
+          119,
+          118
+        ],
+        "123": [
+          123,
+          123
+        ],
+        "456": [
+          121,
+          122
+        ]
+      },
+      "success_count_12_mean_by_seed": {
+        "42": 118.5,
+        "123": 123,
+        "456": 121.5
+      },
+      "success_rate_12_mean_by_seed": {
+        "42": 0.79,
+        "123": 0.82,
+        "456": 0.81
+      },
+      "success_rate_summary": {
+        "n": 3,
+        "values": [
+          0.79,
+          0.82,
+          0.81
+        ],
+        "mean": 0.8066666666666666,
+        "std_sample": 0.015275252316519432,
+        "ci95_t": [
+          0.7687177736949636,
+          0.8446155596383697
+        ]
+      },
+      "mean_steps_by_seed": {
+        "42": 6.93,
+        "123": 6.7367,
+        "456": 6.8067
+      },
+      "mean_steps_summary": {
+        "n": 3,
+        "values": [
+          6.93,
+          6.7367,
+          6.8067
+        ],
+        "mean": 6.824466666666667,
+        "std_sample": 0.09786706970852509,
+        "ci95_t": [
+          6.581331766053172,
+          7.067601567280162
+        ]
+      },
+      "execution_valid_rate_by_seed": {
+        "42": 0.6599,
+        "123": 0.6967,
+        "456": 0.6983
+      },
+      "difficulty": {
+        "L0": {
+          "success_counts": {
+            "42": 30,
+            "123": 30,
+            "456": 30
+          },
+          "success_rate_summary": {
+            "n": 3,
+            "values": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "mean": 1.0,
+            "std_sample": 0.0,
+            "ci95_t": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "L1": {
+          "success_counts": {
+            "42": 48,
+            "123": 49,
+            "456": 47
+          },
+          "success_rate_summary": {
+            "n": 3,
+            "values": [
+              0.8,
+              0.8166666666666667,
+              0.7833333333333333
+            ],
+            "mean": 0.8,
+            "std_sample": 0.016666666666666663,
+            "ci95_t": [
+              0.7585943631946174,
+              0.8414056368053827
+            ]
+          }
+        },
+        "L2": {
+          "success_counts": {
+            "42": 41,
+            "123": 44,
+            "456": 44
+          },
+          "success_rate_summary": {
+            "n": 3,
+            "values": [
+              0.6833333333333333,
+              0.7333333333333333,
+              0.7333333333333333
+            ],
+            "mean": 0.7166666666666667,
+            "std_sample": 0.02886751345948125,
+            "ci95_t": [
+              0.6449500000000001,
+              0.7883833333333332
+            ]
+          }
+        }
+      },
+      "training": {
+        "42": null,
+        "123": {
+          "run_dir": "runs\\final_sprint\\A_seed_123\\2026-12-12_201217",
+          "metrics_rows": 100,
+          "optimizer_steps": 100,
+          "generated_tokens": 85274,
+          "wall_seconds_sum": 2717.2649999999703,
+          "signal_groups": 100,
+          "train_success_rate_mean": 0.72,
+          "train_success_rate_first10": 0.775,
+          "train_success_rate_last10": 0.8,
+          "train_mean_steps_mean": 6.8975,
+          "final_checkpoint": "checkpoint_100",
+          "final_adapter_sha256": "e61ec75585836c7a5c20d3575446aac68db76e9adfa466222c0c959c00c3f5f6",
+          "final_manifest_sha256": "385402975356bccce36fe968c8b6982db8c89c962d033697024ad045f332184c",
+          "checkpoint_valid": true,
+          "run_id": "341991eadd9a411bac6db5f2f1fd0f4b"
+        },
+        "456": {
+          "run_dir": "runs\\final_sprint\\A_seed_456\\2026-12-12_222229",
+          "metrics_rows": 100,
+          "optimizer_steps": 97,
+          "generated_tokens": 86131,
+          "wall_seconds_sum": 2663.2369999999937,
+          "signal_groups": 97,
+          "train_success_rate_mean": 0.765,
+          "train_success_rate_first10": 0.875,
+          "train_success_rate_last10": 0.675,
+          "train_mean_steps_mean": 6.8525,
+          "final_checkpoint": "checkpoint_100",
+          "final_adapter_sha256": "bebd3b81f843f788fb0e9b255d2398d61c1504c3cbbf1622721b60825d45a661",
+          "final_manifest_sha256": "29bfabeda70af5fadf5e529461162ee3b2f12e59cb42711983e55d8d42572027",
+          "checkpoint_valid": true,
+          "run_id": "d71c45e9abff4bcb9df0440738f5bba2"
+        }
+      },
+      "success_counts_16_by_seed": {
+        "42": [
+          118,
+          119
+        ]
+      },
+      "success_rate_16_mean_by_seed": {
+        "42": 0.79
+      },
+      "success_rate_16_summary": {
+        "n": 1,
+        "values": [
+          0.79
+        ],
+        "mean": 0.79,
+        "std_sample": null,
+        "ci95_t": null
+      }
+    },
+    "B": {
+      "seeds": [
+        42,
+        123,
+        456
+      ],
+      "success_counts_12_by_seed": {
+        "42": [
+          120,
+          121
+        ],
+        "123": [
+          118,
+          115
+        ],
+        "456": [
+          121,
+          121
+        ]
+      },
+      "success_count_12_mean_by_seed": {
+        "42": 120.5,
+        "123": 116.5,
+        "456": 121
+      },
+      "success_rate_12_mean_by_seed": {
+        "42": 0.8033,
+        "123": 0.7767,
+        "456": 0.8067
+      },
+      "success_rate_summary": {
+        "n": 3,
+        "values": [
+          0.8033,
+          0.7767,
+          0.8067
+        ],
+        "mean": 0.7955666666666666,
+        "std_sample": 0.016427213194371532,
+        "ci95_t": [
+          0.7547559132716224,
+          0.8363774200617109
+        ]
+      },
+      "mean_steps_by_seed": {
+        "42": 6.8667,
+        "123": 7.08,
+        "456": 6.7767
+      },
+      "mean_steps_summary": {
+        "n": 3,
+        "values": [
+          6.8667,
+          7.08,
+          6.7767
+        ],
+        "mean": 6.9078,
+        "std_sample": 0.15577108204028123,
+        "ci95_t": [
+          6.520811949135519,
+          7.294788050864481
+        ]
+      },
+      "execution_valid_rate_by_seed": {
+        "42": 0.6777,
+        "123": 0.7137,
+        "456": 0.7137
+      },
+      "difficulty": {
+        "L0": {
+          "success_counts": {
+            "42": 30,
+            "123": 30,
+            "456": 30
+          },
+          "success_rate_summary": {
+            "n": 3,
+            "values": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "mean": 1.0,
+            "std_sample": 0.0,
+            "ci95_t": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "L1": {
+          "success_counts": {
+            "42": 50,
+            "123": 48,
+            "456": 49
+          },
+          "success_rate_summary": {
+            "n": 3,
+            "values": [
+              0.8333333333333334,
+              0.8,
+              0.8166666666666667
+            ],
+            "mean": 0.8166666666666667,
+            "std_sample": 0.016666666666666663,
+            "ci95_t": [
+              0.775261029861284,
+              0.8580723034720493
+            ]
+          }
+        },
+        "L2": {
+          "success_counts": {
+            "42": 40,
+            "123": 40,
+            "456": 42
+          },
+          "success_rate_summary": {
+            "n": 3,
+            "values": [
+              0.6666666666666666,
+              0.6666666666666666,
+              0.7
+            ],
+            "mean": 0.6777777777777777,
+            "std_sample": 0.01924500897298752,
+            "ci95_t": [
+              0.6299666666666666,
+              0.7255888888888888
+            ]
+          }
+        }
+      },
+      "training": {
+        "42": null,
+        "123": {
+          "run_dir": "runs\\final_sprint\\B_seed_123\\2026-12-12_210324",
+          "metrics_rows": 100,
+          "optimizer_steps": 92,
+          "generated_tokens": 86466,
+          "wall_seconds_sum": 2742.6389999999956,
+          "signal_groups": 92,
+          "train_success_rate_mean": 0.7375,
+          "train_success_rate_first10": 0.95,
+          "train_success_rate_last10": 0.625,
+          "train_mean_steps_mean": 6.62,
+          "final_checkpoint": "checkpoint_100",
+          "final_adapter_sha256": "917042618bf21c30dc504ca48a8988caa9ef438ea55b366079e2223d316b40dd",
+          "final_manifest_sha256": "c6097dfe069a78828b7ded916bd620e5f721fdd88cf6171c02fd30561dfc868b",
+          "checkpoint_valid": true,
+          "run_id": "96839cb59a91451cb6201dd8d0f5c44e"
+        },
+        "456": {
+          "run_dir": "runs\\final_sprint\\B_seed_456\\2026-12-12_234117",
+          "metrics_rows": 100,
+          "optimizer_steps": 95,
+          "generated_tokens": 79010,
+          "wall_seconds_sum": 2431.5470000000205,
+          "signal_groups": 95,
+          "train_success_rate_mean": 0.7525,
+          "train_success_rate_first10": 0.875,
+          "train_success_rate_last10": 0.525,
+          "train_mean_steps_mean": 6.345,
+          "final_checkpoint": "checkpoint_100",
+          "final_adapter_sha256": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+          "final_manifest_sha256": "295b96e42f70b54851335618452ab66781d795f1271057c12c37550557b30471",
+          "checkpoint_valid": true,
+          "run_id": "ef3f072f899c450bbfd8a7061db7745c"
+        }
+      },
+      "success_counts_16_by_seed": {
+        "42": [
+          123,
+          124
+        ]
+      },
+      "success_rate_16_mean_by_seed": {
+        "42": 0.8233
+      },
+      "success_rate_16_summary": {
+        "n": 1,
+        "values": [
+          0.8233
+        ],
+        "mean": 0.8233,
+        "std_sample": null,
+        "ci95_t": null
+      }
+    }
+  },
+  "ab_paired_by_seed": [
+    {
+      "seed": 42,
+      "A_success_replicate_mean": 118.5,
+      "B_success_replicate_mean": 120.5,
+      "A_minus_B_success_replicate_mean": -2.0,
+      "A_minus_B_rate_replicate_mean": -0.013333333333333334,
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "A_success": 119,
+          "B_success": 120,
+          "A_minus_B_success": -1,
+          "A_minus_B_rate": -0.006666666666666667,
+          "discordant_table": {
+            "both_success": 114,
+            "A_only": 5,
+            "B_only": 6,
+            "both_fail": 25
+          },
+          "mcnemar_exact_p_two_sided": 1.0
+        },
+        {
+          "replicate": 1,
+          "A_success": 118,
+          "B_success": 121,
+          "A_minus_B_success": -3,
+          "A_minus_B_rate": -0.02,
+          "discordant_table": {
+            "both_success": 114,
+            "A_only": 4,
+            "B_only": 7,
+            "both_fail": 25
+          },
+          "mcnemar_exact_p_two_sided": 0.548828125
+        }
+      ]
+    },
+    {
+      "seed": 123,
+      "A_success_replicate_mean": 123,
+      "B_success_replicate_mean": 116.5,
+      "A_minus_B_success_replicate_mean": 6.5,
+      "A_minus_B_rate_replicate_mean": 0.043333333333333335,
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "A_success": 123,
+          "B_success": 118,
+          "A_minus_B_success": 5,
+          "A_minus_B_rate": 0.03333333333333333,
+          "discordant_table": {
+            "both_success": 114,
+            "A_only": 9,
+            "B_only": 4,
+            "both_fail": 23
+          },
+          "mcnemar_exact_p_two_sided": 0.266845703125
+        },
+        {
+          "replicate": 1,
+          "A_success": 123,
+          "B_success": 115,
+          "A_minus_B_success": 8,
+          "A_minus_B_rate": 0.05333333333333334,
+          "discordant_table": {
+            "both_success": 112,
+            "A_only": 11,
+            "B_only": 3,
+            "both_fail": 24
+          },
+          "mcnemar_exact_p_two_sided": 0.057373046875
+        }
+      ]
+    },
+    {
+      "seed": 456,
+      "A_success_replicate_mean": 121.5,
+      "B_success_replicate_mean": 121,
+      "A_minus_B_success_replicate_mean": 0.5,
+      "A_minus_B_rate_replicate_mean": 0.0033333333333333335,
+      "per_replicate": [
+        {
+          "replicate": 0,
+          "A_success": 121,
+          "B_success": 121,
+          "A_minus_B_success": 0,
+          "A_minus_B_rate": 0.0,
+          "discordant_table": {
+            "both_success": 115,
+            "A_only": 6,
+            "B_only": 6,
+            "both_fail": 23
+          },
+          "mcnemar_exact_p_two_sided": 1.0
+        },
+        {
+          "replicate": 1,
+          "A_success": 122,
+          "B_success": 121,
+          "A_minus_B_success": 1,
+          "A_minus_B_rate": 0.006666666666666667,
+          "discordant_table": {
+            "both_success": 115,
+            "A_only": 7,
+            "B_only": 6,
+            "both_fail": 22
+          },
+          "mcnemar_exact_p_two_sided": 1.0
+        }
+      ]
+    }
+  ],
+  "ab_paired_rate_difference_summary": {
+    "n": 3,
+    "values": [
+      -0.013333333333333334,
+      0.043333333333333335,
+      0.0033333333333333335
+    ],
+    "mean": 0.011111111111111112,
+    "std_sample": 0.02912298316018035,
+    "ci95_t": [
+      -0.06124022869407106,
+      0.08346245091629328
+    ]
+  },
+  "notes": [
+    "All seeds and all replicates are reported; no best-seed or best-replicate selection.",
+    "Original seed 42 has two 12-step and two 16-step replicates; new seeds have two 12-step replicates each.",
+    "Seed-level values are the mean over within-seed replicates; replicate spread is reported per seed via eval12_replicates.",
+    "t intervals are descriptive with n=3 seeds, t=4.303.",
+    "McNemar exact p is reported per seed and replicate; it is not evidence of a seed-level effect.",
+    "Tasks are reused across models and seeds, so pooled task-level tests are not independent."
+  ]
+}

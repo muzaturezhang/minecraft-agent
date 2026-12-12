@@ -1,0 +1,511 @@
+{
+  "models": {
+    "rl_78": {
+      "twelve_original_vs_repeat": {
+        "primary": "outputs\\rl_evaluation\\2026-12-12_025237_evaluation",
+        "repeat": "runs\\final_sprint\\eval12_repeat\\2026-12-12_182522_evaluation",
+        "success_primary": 116,
+        "success_repeat": 118,
+        "mean_steps_primary": 6.96,
+        "mean_steps_repeat": 7.0,
+        "task_flips": {
+          "both_success": 115,
+          "both_fail": 31,
+          "fail_to_success": 3,
+          "success_to_fail": 1
+        },
+        "total_flips": 4,
+        "gained_tasks": [
+          {
+            "task_id": "valid_main_B_furnace_L2_003",
+            "steps_primary": 12,
+            "steps_repeat": 9
+          },
+          {
+            "task_id": "valid_main_C_iron_pickaxe_L2_001",
+            "steps_primary": 12,
+            "steps_repeat": 11
+          },
+          {
+            "task_id": "valid_main_C_stone_pickaxe_L2_000",
+            "steps_primary": 12,
+            "steps_repeat": 12
+          }
+        ],
+        "lost_tasks": [
+          {
+            "task_id": "valid_main_D_iron_ingot_L2_001",
+            "steps_primary": 12,
+            "steps_repeat": 12
+          }
+        ]
+      },
+      "sixteen_primary_vs_repeat": {
+        "primary": "runs\\final_sprint\\eval16\\2026-12-12_173353_evaluation",
+        "repeat": "runs\\final_sprint\\eval16_repeat\\2026-12-12_191245_evaluation",
+        "success_primary": 122,
+        "success_repeat": 121,
+        "mean_steps_primary": 7.766666666666667,
+        "mean_steps_repeat": 7.766666666666667,
+        "task_flips": {
+          "both_success": 120,
+          "both_fail": 27,
+          "success_to_fail": 2,
+          "fail_to_success": 1
+        },
+        "total_flips": 3,
+        "gained_tasks": [
+          {
+            "task_id": "valid_main_C_iron_pickaxe_L2_001",
+            "steps_primary": 16,
+            "steps_repeat": 9
+          }
+        ],
+        "lost_tasks": [
+          {
+            "task_id": "valid_main_B_torch_L2_003",
+            "steps_primary": 8,
+            "steps_repeat": 16
+          },
+          {
+            "task_id": "valid_main_D_iron_ingot_L2_000",
+            "steps_primary": 14,
+            "steps_repeat": 16
+          }
+        ]
+      },
+      "sixteen_original12_flip_reference": {
+        "primary16_vs_original12": {
+          "primary": "runs\\final_sprint\\eval16\\2026-12-12_173353_evaluation",
+          "repeat": "outputs\\rl_evaluation\\2026-12-12_025237_evaluation",
+          "success_primary": 122,
+          "success_repeat": 116,
+          "mean_steps_primary": 7.766666666666667,
+          "mean_steps_repeat": 6.96,
+          "task_flips": {
+            "both_success": 116,
+            "success_to_fail": 6,
+            "both_fail": 28
+          },
+          "total_flips": 6,
+          "gained_tasks": [],
+          "lost_tasks": [
+            {
+              "task_id": "valid_main_A_coal_L1_001",
+              "steps_primary": 14,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_A_cobblestone_L1_002",
+              "steps_primary": 14,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_B_furnace_L2_003",
+              "steps_primary": 13,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_B_torch_L2_003",
+              "steps_primary": 8,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_C_stone_pickaxe_L2_000",
+              "steps_primary": 12,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_iron_ingot_L2_000",
+              "steps_primary": 14,
+              "steps_repeat": 12
+            }
+          ]
+        },
+        "repeat16_vs_original12": {
+          "primary": "runs\\final_sprint\\eval16_repeat\\2026-12-12_191245_evaluation",
+          "repeat": "outputs\\rl_evaluation\\2026-12-12_025237_evaluation",
+          "success_primary": 121,
+          "success_repeat": 116,
+          "mean_steps_primary": 7.766666666666667,
+          "mean_steps_repeat": 6.96,
+          "task_flips": {
+            "both_success": 116,
+            "success_to_fail": 5,
+            "both_fail": 29
+          },
+          "total_flips": 5,
+          "gained_tasks": [],
+          "lost_tasks": [
+            {
+              "task_id": "valid_main_A_coal_L1_001",
+              "steps_primary": 14,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_A_cobblestone_L1_002",
+              "steps_primary": 16,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_B_furnace_L2_003",
+              "steps_primary": 9,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_C_iron_pickaxe_L2_001",
+              "steps_primary": 9,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_C_stone_pickaxe_L2_000",
+              "steps_primary": 12,
+              "steps_repeat": 12
+            }
+          ]
+        }
+      }
+    },
+    "A_conditional_recovery": {
+      "twelve_original_vs_repeat": {
+        "primary": "outputs\\rl_evaluation\\2026-12-12_040230_evaluation",
+        "repeat": "runs\\final_sprint\\eval12_repeat\\2026-12-12_184133_evaluation",
+        "success_primary": 119,
+        "success_repeat": 118,
+        "mean_steps_primary": 6.92,
+        "mean_steps_repeat": 6.94,
+        "task_flips": {
+          "both_success": 117,
+          "success_to_fail": 2,
+          "both_fail": 30,
+          "fail_to_success": 1
+        },
+        "total_flips": 3,
+        "gained_tasks": [
+          {
+            "task_id": "valid_main_B_furnace_L2_004",
+            "steps_primary": 12,
+            "steps_repeat": 11
+          }
+        ],
+        "lost_tasks": [
+          {
+            "task_id": "valid_main_A_coal_L1_001",
+            "steps_primary": 11,
+            "steps_repeat": 12
+          },
+          {
+            "task_id": "valid_main_B_furnace_L2_000",
+            "steps_primary": 10,
+            "steps_repeat": 12
+          }
+        ]
+      },
+      "sixteen_primary_vs_repeat": {
+        "primary": "runs\\final_sprint\\eval16\\2026-12-12_175139_evaluation",
+        "repeat": "runs\\final_sprint\\eval16_repeat\\2026-12-12_193105_evaluation",
+        "success_primary": 118,
+        "success_repeat": 119,
+        "mean_steps_primary": 7.906666666666666,
+        "mean_steps_repeat": 7.833333333333333,
+        "task_flips": {
+          "both_success": 117,
+          "both_fail": 30,
+          "success_to_fail": 1,
+          "fail_to_success": 2
+        },
+        "total_flips": 3,
+        "gained_tasks": [
+          {
+            "task_id": "valid_main_C_stone_axe_L2_003",
+            "steps_primary": 16,
+            "steps_repeat": 7
+          },
+          {
+            "task_id": "valid_main_C_stone_pickaxe_L2_000",
+            "steps_primary": 16,
+            "steps_repeat": 11
+          }
+        ],
+        "lost_tasks": [
+          {
+            "task_id": "valid_main_B_furnace_L2_004",
+            "steps_primary": 11,
+            "steps_repeat": 16
+          }
+        ]
+      },
+      "sixteen_original12_flip_reference": {
+        "primary16_vs_original12": {
+          "primary": "runs\\final_sprint\\eval16\\2026-12-12_175139_evaluation",
+          "repeat": "outputs\\rl_evaluation\\2026-12-12_040230_evaluation",
+          "success_primary": 118,
+          "success_repeat": 119,
+          "mean_steps_primary": 7.906666666666666,
+          "mean_steps_repeat": 6.92,
+          "task_flips": {
+            "both_success": 115,
+            "both_fail": 28,
+            "fail_to_success": 4,
+            "success_to_fail": 3
+          },
+          "total_flips": 7,
+          "gained_tasks": [
+            {
+              "task_id": "valid_main_B_furnace_L1_000",
+              "steps_primary": 16,
+              "steps_repeat": 11
+            },
+            {
+              "task_id": "valid_main_C_iron_pickaxe_L2_003",
+              "steps_primary": 16,
+              "steps_repeat": 9
+            },
+            {
+              "task_id": "valid_main_C_stone_axe_L2_003",
+              "steps_primary": 16,
+              "steps_repeat": 7
+            },
+            {
+              "task_id": "valid_main_C_stone_pickaxe_L2_000",
+              "steps_primary": 16,
+              "steps_repeat": 11
+            }
+          ],
+          "lost_tasks": [
+            {
+              "task_id": "valid_main_B_furnace_L2_004",
+              "steps_primary": 11,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_C_stone_pickaxe_L2_003",
+              "steps_primary": 13,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_cooked_beef_L2_002",
+              "steps_primary": 16,
+              "steps_repeat": 12
+            }
+          ]
+        },
+        "repeat16_vs_original12": {
+          "primary": "runs\\final_sprint\\eval16_repeat\\2026-12-12_193105_evaluation",
+          "repeat": "outputs\\rl_evaluation\\2026-12-12_040230_evaluation",
+          "success_primary": 119,
+          "success_repeat": 119,
+          "mean_steps_primary": 7.833333333333333,
+          "mean_steps_repeat": 6.92,
+          "task_flips": {
+            "both_success": 117,
+            "both_fail": 29,
+            "fail_to_success": 2,
+            "success_to_fail": 2
+          },
+          "total_flips": 4,
+          "gained_tasks": [
+            {
+              "task_id": "valid_main_B_furnace_L1_000",
+              "steps_primary": 16,
+              "steps_repeat": 11
+            },
+            {
+              "task_id": "valid_main_C_iron_pickaxe_L2_003",
+              "steps_primary": 16,
+              "steps_repeat": 9
+            }
+          ],
+          "lost_tasks": [
+            {
+              "task_id": "valid_main_C_stone_pickaxe_L2_003",
+              "steps_primary": 13,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_cooked_beef_L2_002",
+              "steps_primary": 16,
+              "steps_repeat": 12
+            }
+          ]
+        }
+      }
+    },
+    "B_adaptive_curriculum": {
+      "twelve_original_vs_repeat": {
+        "primary": "outputs\\rl_evaluation\\2026-12-12_050819_evaluation",
+        "repeat": "runs\\final_sprint\\eval12_repeat\\2026-12-12_185756_evaluation",
+        "success_primary": 120,
+        "success_repeat": 121,
+        "mean_steps_primary": 6.9,
+        "mean_steps_repeat": 6.833333333333333,
+        "task_flips": {
+          "both_success": 119,
+          "both_fail": 28,
+          "success_to_fail": 1,
+          "fail_to_success": 2
+        },
+        "total_flips": 3,
+        "gained_tasks": [
+          {
+            "task_id": "valid_main_B_torch_L2_003",
+            "steps_primary": 12,
+            "steps_repeat": 7
+          },
+          {
+            "task_id": "valid_main_C_stone_axe_L2_003",
+            "steps_primary": 12,
+            "steps_repeat": 6
+          }
+        ],
+        "lost_tasks": [
+          {
+            "task_id": "valid_main_B_crafting_table_L1_005",
+            "steps_primary": 10,
+            "steps_repeat": 12
+          }
+        ]
+      },
+      "sixteen_primary_vs_repeat": {
+        "primary": "runs\\final_sprint\\eval16\\2026-12-12_180825_evaluation",
+        "repeat": "runs\\final_sprint\\eval16_repeat\\2026-12-12_194822_evaluation",
+        "success_primary": 123,
+        "success_repeat": 124,
+        "mean_steps_primary": 7.6866666666666665,
+        "mean_steps_repeat": 7.666666666666667,
+        "task_flips": {
+          "both_success": 121,
+          "both_fail": 24,
+          "fail_to_success": 3,
+          "success_to_fail": 2
+        },
+        "total_flips": 5,
+        "gained_tasks": [
+          {
+            "task_id": "valid_main_B_crafting_table_L1_005",
+            "steps_primary": 16,
+            "steps_repeat": 10
+          },
+          {
+            "task_id": "valid_main_D_iron_ingot_L2_000",
+            "steps_primary": 16,
+            "steps_repeat": 10
+          },
+          {
+            "task_id": "valid_main_D_iron_ingot_L2_001",
+            "steps_primary": 16,
+            "steps_repeat": 16
+          }
+        ],
+        "lost_tasks": [
+          {
+            "task_id": "valid_main_C_stone_axe_L2_003",
+            "steps_primary": 10,
+            "steps_repeat": 16
+          },
+          {
+            "task_id": "valid_main_D_cooked_beef_L2_003",
+            "steps_primary": 16,
+            "steps_repeat": 16
+          }
+        ]
+      },
+      "sixteen_original12_flip_reference": {
+        "primary16_vs_original12": {
+          "primary": "runs\\final_sprint\\eval16\\2026-12-12_180825_evaluation",
+          "repeat": "outputs\\rl_evaluation\\2026-12-12_050819_evaluation",
+          "success_primary": 123,
+          "success_repeat": 120,
+          "mean_steps_primary": 7.6866666666666665,
+          "mean_steps_repeat": 6.9,
+          "task_flips": {
+            "both_success": 119,
+            "both_fail": 26,
+            "fail_to_success": 1,
+            "success_to_fail": 4
+          },
+          "total_flips": 5,
+          "gained_tasks": [
+            {
+              "task_id": "valid_main_B_crafting_table_L1_005",
+              "steps_primary": 16,
+              "steps_repeat": 10
+            }
+          ],
+          "lost_tasks": [
+            {
+              "task_id": "valid_main_B_furnace_L2_006",
+              "steps_primary": 15,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_C_stone_axe_L2_003",
+              "steps_primary": 10,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_cooked_beef_L2_002",
+              "steps_primary": 14,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_cooked_beef_L2_003",
+              "steps_primary": 16,
+              "steps_repeat": 12
+            }
+          ]
+        },
+        "repeat16_vs_original12": {
+          "primary": "runs\\final_sprint\\eval16_repeat\\2026-12-12_194822_evaluation",
+          "repeat": "outputs\\rl_evaluation\\2026-12-12_050819_evaluation",
+          "success_primary": 124,
+          "success_repeat": 120,
+          "mean_steps_primary": 7.666666666666667,
+          "mean_steps_repeat": 6.9,
+          "task_flips": {
+            "both_success": 120,
+            "both_fail": 26,
+            "success_to_fail": 4
+          },
+          "total_flips": 4,
+          "gained_tasks": [],
+          "lost_tasks": [
+            {
+              "task_id": "valid_main_B_furnace_L2_006",
+              "steps_primary": 15,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_cooked_beef_L2_002",
+              "steps_primary": 14,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_iron_ingot_L2_000",
+              "steps_primary": 10,
+              "steps_repeat": 12
+            },
+            {
+              "task_id": "valid_main_D_iron_ingot_L2_001",
+              "steps_primary": 16,
+              "steps_repeat": 12
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": {
+    "twelve_repeat_run_to_run_task_flips": {
+      "rl_78": 4,
+      "A_conditional_recovery": 3,
+      "B_adaptive_curriculum": 3
+    },
+    "sixteen_repeat_run_to_run_task_flips": {
+      "rl_78": 3,
+      "A_conditional_recovery": 3,
+      "B_adaptive_curriculum": 5
+    },
+    "note": "Flips are task-level outcome changes between identical settings in separate processes."
+  }
+}

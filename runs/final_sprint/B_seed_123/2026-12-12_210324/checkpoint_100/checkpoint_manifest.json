@@ -1,0 +1,54 @@
+{
+  "format_version": 1,
+  "name": "checkpoint_100",
+  "update": 100,
+  "created_at": "2026-12-12T13:52:05+00:00",
+  "config_sha256": "e94cd70ac6e5afae925e00867dd55e31410914a7a681f9cc4e3ad2091539e752",
+  "source_sha256": {
+    "data\\datasets\\multistep_v1\\tasks.json": "0348ae3722b16753ed16aa2f4d879ca2082865858b6fa32abef4fd87d961a4c7",
+    "data\\datasets\\multistep_v1\\recipe_catalog.json": "1a5274e77e91602cbfbc72eed6c020ed074e73f13452f5422d846fc9e24d2c7d",
+    "src\\dataset\\world_model.py": "c781ee54900d6d400dd3810f920e6f5dcfe85c53a7ed0030a392762475b67a1f",
+    "src\\rl\\__init__.py": "3239cb8f5bcaa79e2e5ab800b2e9c46115787bcc6a1f07fa345c2e9f446471f9",
+    "src\\rl\\batching.py": "27888d487a26fc49a99ec6b76345856a3a6550ad32d4bd1dd74773bd8229a29f",
+    "src\\rl\\checkpointing.py": "35c4ee26be8bc60ce4f26a0c45a965f9f4e2949a489816f2f7d58826eec23c8c",
+    "src\\rl\\core.py": "4691052659db01024fe473112ee41830c494dec9ca99c0d898007df73b614de7",
+    "src\\rl\\curriculum.py": "60fdce9535fe09105217737b162fb18e6d6e6235fdbfbef6f4c8c7390b3a0034",
+    "src\\rl\\environment.py": "750a374c3b72410acb84abeec0f19b60c8735bc61280a4988edf4d071689ebef",
+    "src\\rl\\isolation.py": "8f50e259f13631e87d159d4f5b430b74f64d681189101347b11347be46dc1d75",
+    "src\\rl\\policy.py": "c67752558933890f55dd8a78912ce9778e0977b01161ad2e7e83f3170bd82094",
+    "src\\rl\\pool_artifacts.py": "41eacb6c37abb00e351a93ffe09550a2920188a3f071734fe6fbf63704671f1a",
+    "src\\rl\\recovery.py": "d6d247bc14de5e0b53dae897e85b6e08610a8e08e369e8330dbf63b4401909ad",
+    "src\\rl\\stepwise.py": "907bf9287118532182524089f46c85931c81ccd54ced3e5460572d9a46501e60",
+    "src\\rl\\training.py": "7e2c847c87581b1fbcbc38ebcd2dcfd04f73b13bf81198d31571e43736196fb3",
+    "src\\rl\\warmup.py": "f65cb0e27490b5cda86f01e3254ae804096be06b80e437ed5f477c2fddc4f186",
+    "scripts\\train_rl.py": "244277c96763c533a025d61a503cb0811156d104b33aced1fdf8a315d14cea9b",
+    "scripts\\evaluate_rl.py": "5738c055c4fc27b728b040f22d4fad4ae092d078bbcff0c329908a138e96b2b3",
+    "scripts\\preflight_rl.py": "ee0ffb15ed3c4d279ad2fdee52cd23743a6096d81fd75738e34a22a87c1a946a",
+    "configs\\requirements_rl.txt": "29b261c8d74d35fbfd7d6027c0ab86238acddefd48b62ee845820515bc3d1eb5",
+    "models\\sft_warmup\\adapter_config.json": "420f05a737fa5fc6bdab92fda4875dec6e8a5440cb8f002015d6e0478f0dfbdc",
+    "models\\sft_warmup\\adapter_model.safetensors": "968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d",
+    "data\\datasets\\rl_curriculum_v2\\pool.json": "491fa6590bdfd52fbe46043da1ca6755e19592a52bc9d9f2da7d2fe0f30b5c44",
+    "data\\datasets\\rl_curriculum_v2\\manifest.json": "58d4cd802d8a9dac5d13374514d4b5267ef3ba29000d1754ee0e069e50d977eb"
+  },
+  "run_id": "96839cb59a91451cb6201dd8d0f5c44e",
+  "actor_sha256": "3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049",
+  "reference_sha256": "968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d",
+  "data_sha256": "862334dc6628057732510d410429a5ac7445e4a39cad49e029e54ad397811668",
+  "supervisor_sha256": null,
+  "optimizer_steps": 92,
+  "files": {
+    "adapter_model.safetensors": {
+      "sha256": "917042618bf21c30dc504ca48a8988caa9ef438ea55b366079e2223d316b40dd",
+      "bytes": 9204512
+    },
+    "adapter_config.json": {
+      "sha256": "fc45e78ab9155e05773f8af84424a73f5f8037e06aacbd1e0b2c33b162083ef9",
+      "bytes": 832
+    },
+    "training_state.pt": {
+      "sha256": "ef40c3f31121c7ba35aa7757e4e9ef64c40c0c9109949f9f01735a329a8ad45a",
+      "bytes": 19390904
+    }
+  },
+  "manifest_sha256": "b9e1adf3c5536b3074b5438b843c5913d7892e302ec81e6e66fe81dd56314bbc"
+}

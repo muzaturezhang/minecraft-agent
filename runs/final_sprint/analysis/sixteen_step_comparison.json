@@ -1,0 +1,1218 @@
+{
+  "rl_78": {
+    "label": "rl_78",
+    "metrics12": {
+      "scenarios": 150,
+      "success_rate": 0.7733333333333333,
+      "mean_steps": 6.96,
+      "mean_reward": 0.5674000000000005,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7021072796934866,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.966666666666667,
+          "mean_reward": 0.9619999999999997,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.9438202247191011
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_rate": 0.7666666666666667,
+          "mean_steps": 7.533333333333333,
+          "mean_reward": 0.5488333333333334,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7234513274336283
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_rate": 0.6666666666666666,
+          "mean_steps": 8.383333333333333,
+          "mean_reward": 0.38866666666666666,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6401590457256461
+        }
+      },
+      "by_partition": {
+        "None": {
+          "scenarios": 150,
+          "success_rate": 0.7733333333333333,
+          "mean_steps": 6.96,
+          "mean_reward": 0.5674000000000005,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7021072796934866
+        }
+      }
+    },
+    "metrics16": {
+      "scenarios": 150,
+      "success_rate": 0.8133333333333334,
+      "mean_steps": 7.766666666666667,
+      "mean_reward": 0.5550000000000003,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6738197424892703,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.933333333333333,
+          "mean_reward": 0.9639999999999999,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.9545454545454546
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_rate": 0.8,
+          "mean_steps": 8.4,
+          "mean_reward": 0.5276666666666666,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6964285714285714
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_rate": 0.7333333333333333,
+          "mean_steps": 9.55,
+          "mean_reward": 0.37783333333333335,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6108202443280978
+        }
+      },
+      "by_partition": {
+        "None": {
+          "scenarios": 150,
+          "success_rate": 0.8133333333333334,
+          "mean_steps": 7.766666666666667,
+          "mean_reward": 0.5550000000000003,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6738197424892703
+        }
+      }
+    },
+    "transitions": {
+      "success12_success16": 116,
+      "fail12_success16": 6,
+      "fail12_fail16": 28
+    },
+    "delta_successes": 6,
+    "delta_success_rate": 0.04,
+    "exhausted_at_12_count": 34,
+    "exhausted_at_12_completed_by_16": 6,
+    "gained_successes": [
+      {
+        "task_id": "valid_main_A_coal_L1_001",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 14,
+        "error12": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_A_cobblestone_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 14,
+        "error12": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 13,
+        "error12": "Insufficient stick"
+      },
+      {
+        "task_id": "valid_main_B_torch_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 8,
+        "error12": "Insufficient stick"
+      },
+      {
+        "task_id": "valid_main_C_stone_pickaxe_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 12,
+        "error12": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 14,
+        "error12": "Insufficient cobblestone"
+      }
+    ],
+    "gained_by_steps16": {
+      "8": 1,
+      "12": 1,
+      "13": 1,
+      "14": 3
+    },
+    "lost_successes": [],
+    "still_failed_count": 28,
+    "still_failed_by_difficulty": {
+      "L1": 12,
+      "L2": 16
+    },
+    "still_failed_by_last_error16": {
+      "Insufficient cobblestone": 9,
+      "Insufficient oak_planks": 6,
+      "Insufficient iron_ingot": 4,
+      "Insufficient oak_log": 2,
+      "Insufficient raw_beef": 2,
+      "Insufficient raw_iron": 2,
+      "Need pickaxe level 1 for cobblestone": 1,
+      "Insufficient stick": 1,
+      "Insufficient coal": 1
+    },
+    "still_failed": [
+      {
+        "task_id": "valid_main_A_coal_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_A_raw_iron_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Need pickaxe level 2 for raw_iron",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_A_raw_iron_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_001",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_003",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_004",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_005",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_log"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_004",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient stick",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_005",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Need pickaxe level 1 for cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_006",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_oak_planks_L1_001",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient oak_log"
+      },
+      {
+        "task_id": "valid_main_B_torch_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient stick",
+        "last_error16": "Insufficient stick"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L1_003",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_stone_pickaxe_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_C_wooden_axe_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_beef",
+        "last_error16": "Insufficient raw_beef"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Need pickaxe level 1 for cobblestone",
+        "last_error16": "Insufficient coal"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_004",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient stick",
+        "last_error16": "Insufficient raw_beef"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_E_wooden_pickaxe_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_E_wooden_pickaxe_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient oak_planks"
+      }
+    ],
+    "failures16_count": 28,
+    "failures16_by_difficulty": {
+      "L1": 12,
+      "L2": 16
+    },
+    "failures16_by_last_error": {
+      "Insufficient cobblestone": 9,
+      "Insufficient oak_planks": 6,
+      "Insufficient iron_ingot": 4,
+      "Insufficient oak_log": 2,
+      "Insufficient raw_beef": 2,
+      "Insufficient raw_iron": 2,
+      "Need pickaxe level 1 for cobblestone": 1,
+      "Insufficient stick": 1,
+      "Insufficient coal": 1
+    }
+  },
+  "A_conditional_recovery": {
+    "label": "A_conditional_recovery",
+    "metrics12": {
+      "scenarios": 150,
+      "success_rate": 0.7933333333333333,
+      "mean_steps": 6.92,
+      "mean_reward": 0.5671333333333335,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.661849710982659,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.6666666666666665,
+          "mean_reward": 0.9666666666666669,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.95
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_rate": 0.8,
+          "mean_steps": 7.3,
+          "mean_reward": 0.5794999999999998,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7077625570776256
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_rate": 0.6833333333333333,
+          "mean_steps": 8.666666666666666,
+          "mean_reward": 0.35500000000000004,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.5788461538461539
+        }
+      },
+      "by_partition": {
+        "None": {
+          "scenarios": 150,
+          "success_rate": 0.7933333333333333,
+          "mean_steps": 6.92,
+          "mean_reward": 0.5671333333333335,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.661849710982659
+        }
+      }
+    },
+    "metrics16": {
+      "scenarios": 150,
+      "success_rate": 0.7866666666666666,
+      "mean_steps": 7.906666666666666,
+      "mean_reward": 0.4762666666666664,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6037099494097807,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.7333333333333334,
+          "mean_reward": 0.9643333333333335,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.9390243902439024
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_rate": 0.7833333333333333,
+          "mean_steps": 8.183333333333334,
+          "mean_reward": 0.48899999999999993,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6558044806517311
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_rate": 0.6833333333333333,
+          "mean_steps": 10.216666666666667,
+          "mean_reward": 0.21949999999999997,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.5171288743882545
+        }
+      },
+      "by_partition": {
+        "None": {
+          "scenarios": 150,
+          "success_rate": 0.7866666666666666,
+          "mean_steps": 7.906666666666666,
+          "mean_reward": 0.4762666666666664,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6037099494097807
+        }
+      }
+    },
+    "transitions": {
+      "success12_success16": 115,
+      "fail12_fail16": 28,
+      "success12_fail16": 4,
+      "fail12_success16": 3
+    },
+    "delta_successes": -1,
+    "delta_success_rate": -0.006666666666666667,
+    "exhausted_at_12_count": 31,
+    "exhausted_at_12_completed_by_16": 3,
+    "gained_successes": [
+      {
+        "task_id": "valid_main_B_furnace_L2_004",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 11,
+        "error12": "Insufficient stick"
+      },
+      {
+        "task_id": "valid_main_C_stone_pickaxe_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 13,
+        "error12": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "error12": "Insufficient coal"
+      }
+    ],
+    "gained_by_steps16": {
+      "11": 1,
+      "13": 1,
+      "16": 1
+    },
+    "lost_successes": [
+      {
+        "task_id": "valid_main_B_furnace_L1_000",
+        "difficulty": "L1",
+        "steps12": 11,
+        "steps16": 16,
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_003",
+        "difficulty": "L2",
+        "steps12": 9,
+        "steps16": 16,
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_stone_axe_L2_003",
+        "difficulty": "L2",
+        "steps12": 7,
+        "steps16": 16,
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_C_stone_pickaxe_L2_000",
+        "difficulty": "L2",
+        "steps12": 11,
+        "steps16": 16,
+        "last_error16": "Insufficient cobblestone"
+      }
+    ],
+    "still_failed_count": 28,
+    "still_failed_by_difficulty": {
+      "L1": 12,
+      "L2": 16
+    },
+    "still_failed_by_last_error16": {
+      "Insufficient oak_planks": 8,
+      "Insufficient cobblestone": 4,
+      "Insufficient iron_ingot": 4,
+      "Insufficient raw_iron": 3,
+      "Unknown recipe cobblestone": 2,
+      "Insufficient oak_log": 2,
+      "Insufficient raw_beef": 2,
+      "Need pickaxe level 1 for cobblestone": 1,
+      "Insufficient stick": 1,
+      "Insufficient coal": 1
+    },
+    "still_failed": [
+      {
+        "task_id": "valid_main_A_coal_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_A_cobblestone_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Need pickaxe level 1 for cobblestone"
+      },
+      {
+        "task_id": "valid_main_A_raw_iron_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Need pickaxe level 2 for raw_iron",
+        "last_error16": "Unknown recipe cobblestone"
+      },
+      {
+        "task_id": "valid_main_A_raw_iron_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Unknown recipe cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_001",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_003",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_004",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_005",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_005",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient oak_log"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_006",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient stick"
+      },
+      {
+        "task_id": "valid_main_B_torch_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient stick",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L1_003",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_wooden_axe_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_beef",
+        "last_error16": "Insufficient raw_beef"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Need pickaxe level 1 for cobblestone",
+        "last_error16": "Insufficient coal"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_004",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_beef",
+        "last_error16": "Insufficient raw_beef"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Unknown recipe iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_iron",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_E_wooden_pickaxe_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient oak_log"
+      },
+      {
+        "task_id": "valid_main_E_wooden_pickaxe_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient oak_planks"
+      }
+    ],
+    "failures16_count": 32,
+    "failures16_by_difficulty": {
+      "L1": 13,
+      "L2": 19
+    },
+    "failures16_by_last_error": {
+      "Insufficient oak_planks": 8,
+      "Insufficient cobblestone": 7,
+      "Insufficient iron_ingot": 5,
+      "Insufficient raw_iron": 3,
+      "Unknown recipe cobblestone": 2,
+      "Insufficient oak_log": 2,
+      "Insufficient raw_beef": 2,
+      "Need pickaxe level 1 for cobblestone": 1,
+      "Insufficient stick": 1,
+      "Insufficient coal": 1
+    }
+  },
+  "B_adaptive_curriculum": {
+    "label": "B_adaptive_curriculum",
+    "metrics12": {
+      "scenarios": 150,
+      "success_rate": 0.8,
+      "mean_steps": 6.9,
+      "mean_reward": 0.5783333333333334,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6763285024154589,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.7666666666666666,
+          "mean_reward": 0.964,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.9397590361445783
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_rate": 0.8333333333333334,
+          "mean_steps": 7.166666666666667,
+          "mean_reward": 0.6099999999999997,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.7046511627906977
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_rate": 0.6666666666666666,
+          "mean_steps": 8.7,
+          "mean_reward": 0.35383333333333333,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6111111111111112
+        }
+      },
+      "by_partition": {
+        "None": {
+          "scenarios": 150,
+          "success_rate": 0.8,
+          "mean_steps": 6.9,
+          "mean_reward": 0.5783333333333334,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6763285024154589
+        }
+      }
+    },
+    "metrics16": {
+      "scenarios": 150,
+      "success_rate": 0.82,
+      "mean_steps": 7.6866666666666665,
+      "mean_reward": 0.5381333333333335,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6374674761491761,
+      "by_difficulty": {
+        "L0": {
+          "scenarios": 30,
+          "success_rate": 1.0,
+          "mean_steps": 2.7333333333333334,
+          "mean_reward": 0.9659999999999999,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.9512195121951219
+        },
+        "L1": {
+          "scenarios": 60,
+          "success_rate": 0.8166666666666667,
+          "mean_steps": 7.966666666666667,
+          "mean_reward": 0.5278333333333333,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6589958158995816
+        },
+        "L2": {
+          "scenarios": 60,
+          "success_rate": 0.7333333333333333,
+          "mean_steps": 9.883333333333333,
+          "mean_reward": 0.3345,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.5767284991568297
+        }
+      },
+      "by_partition": {
+        "None": {
+          "scenarios": 150,
+          "success_rate": 0.82,
+          "mean_steps": 7.6866666666666665,
+          "mean_reward": 0.5381333333333335,
+          "schema_valid_rate": 1.0,
+          "execution_valid_rate": 0.6374674761491761
+        }
+      }
+    },
+    "transitions": {
+      "success12_success16": 119,
+      "fail12_fail16": 26,
+      "success12_fail16": 1,
+      "fail12_success16": 4
+    },
+    "delta_successes": 3,
+    "delta_success_rate": 0.02,
+    "exhausted_at_12_count": 30,
+    "exhausted_at_12_completed_by_16": 4,
+    "gained_successes": [
+      {
+        "task_id": "valid_main_B_furnace_L2_006",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 15,
+        "error12": "Insufficient stick"
+      },
+      {
+        "task_id": "valid_main_C_stone_axe_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 10,
+        "error12": "Resource unavailable: cobblestone"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 14,
+        "error12": "Insufficient coal"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "error12": "Insufficient coal"
+      }
+    ],
+    "gained_by_steps16": {
+      "10": 1,
+      "14": 1,
+      "15": 1,
+      "16": 1
+    },
+    "lost_successes": [
+      {
+        "task_id": "valid_main_B_crafting_table_L1_005",
+        "difficulty": "L1",
+        "steps12": 10,
+        "steps16": 16,
+        "last_error16": "Insufficient oak_planks"
+      }
+    ],
+    "still_failed_count": 26,
+    "still_failed_by_difficulty": {
+      "L1": 10,
+      "L2": 16
+    },
+    "still_failed_by_last_error16": {
+      "Insufficient cobblestone": 6,
+      "Insufficient oak_planks": 5,
+      "Insufficient oak_log": 4,
+      "Insufficient raw_iron": 4,
+      "Insufficient iron_ingot": 2,
+      "Insufficient raw_beef": 2,
+      "Need pickaxe level 2 for raw_iron": 1,
+      "Resource unavailable: oak_log": 1,
+      "Insufficient stick": 1
+    },
+    "still_failed": [
+      {
+        "task_id": "valid_main_A_cobblestone_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Need pickaxe level 1 for cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_A_raw_iron_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_A_raw_iron_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Need pickaxe level 2 for raw_iron"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_001",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_002",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_003",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_crafting_table_L1_004",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient oak_log"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_004",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient stick",
+        "last_error16": "Resource unavailable: oak_log"
+      },
+      {
+        "task_id": "valid_main_B_furnace_L2_005",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_B_oak_planks_L1_001",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient oak_log"
+      },
+      {
+        "task_id": "valid_main_B_torch_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Resource unavailable: cobblestone",
+        "last_error16": "Insufficient stick"
+      },
+      {
+        "task_id": "valid_main_B_torch_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_log"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_iron_pickaxe_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient iron_ingot",
+        "last_error16": "Insufficient iron_ingot"
+      },
+      {
+        "task_id": "valid_main_C_stone_pickaxe_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_C_stone_pickaxe_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_C_wooden_axe_L2_003",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_log",
+        "last_error16": "Insufficient oak_planks"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_beef",
+        "last_error16": "Insufficient raw_beef"
+      },
+      {
+        "task_id": "valid_main_D_cooked_beef_L2_004",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_beef",
+        "last_error16": "Insufficient raw_beef"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_iron",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_000",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_iron",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient raw_iron",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_D_iron_ingot_L2_002",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient stick",
+        "last_error16": "Insufficient raw_iron"
+      },
+      {
+        "task_id": "valid_main_E_wooden_pickaxe_L1_000",
+        "difficulty": "L1",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient cobblestone",
+        "last_error16": "Insufficient cobblestone"
+      },
+      {
+        "task_id": "valid_main_E_wooden_pickaxe_L2_001",
+        "difficulty": "L2",
+        "steps12": 12,
+        "steps16": 16,
+        "last_error12": "Insufficient oak_planks",
+        "last_error16": "Insufficient oak_log"
+      }
+    ],
+    "failures16_count": 27,
+    "failures16_by_difficulty": {
+      "L1": 11,
+      "L2": 16
+    },
+    "failures16_by_last_error": {
+      "Insufficient cobblestone": 6,
+      "Insufficient oak_planks": 6,
+      "Insufficient oak_log": 4,
+      "Insufficient raw_iron": 4,
+      "Insufficient iron_ingot": 2,
+      "Insufficient raw_beef": 2,
+      "Need pickaxe level 2 for raw_iron": 1,
+      "Resource unavailable: oak_log": 1,
+      "Insufficient stick": 1
+    }
+  }
+}

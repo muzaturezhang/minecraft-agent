@@ -1,0 +1,45 @@
+{
+  "run_dir": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\eval12\\2026-12-12_231241_evaluation",
+  "scenarios": 150,
+  "success_rate": 0.7866666666666666,
+  "mean_steps": 7.086666666666667,
+  "mean_reward": 0.5841333333333335,
+  "schema_valid_rate": 1.0,
+  "execution_valid_rate": 0.7187206020696143,
+  "by_difficulty": {
+    "L0": {
+      "scenarios": 30,
+      "success_rate": 1.0,
+      "mean_steps": 3.033333333333333,
+      "mean_reward": 0.9646666666666666,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.967032967032967
+    },
+    "L1": {
+      "scenarios": 60,
+      "success_rate": 0.8,
+      "mean_steps": 7.65,
+      "mean_reward": 0.5918333333333331,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7494553376906318
+    },
+    "L2": {
+      "scenarios": 60,
+      "success_rate": 0.6666666666666666,
+      "mean_steps": 8.55,
+      "mean_reward": 0.38616666666666666,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6471734892787524
+    }
+  },
+  "by_partition": {
+    "None": {
+      "scenarios": 150,
+      "success_rate": 0.7866666666666666,
+      "mean_steps": 7.086666666666667,
+      "mean_reward": 0.5841333333333335,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7187206020696143
+    }
+  }
+}

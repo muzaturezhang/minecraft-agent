@@ -1,0 +1,14 @@
+{
+  "diffs": [
+    {
+      "path": "/max_steps",
+      "formal": 12,
+      "extension": 16
+    },
+    {
+      "path": "/output_root",
+      "formal": "outputs/rl_evaluation",
+      "extension": "runs/final_sprint/eval16"
+    }
+  ]
+}

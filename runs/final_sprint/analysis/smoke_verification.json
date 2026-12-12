@@ -1,0 +1,36 @@
+{
+  "smoke_A": {
+    "run_dir": "runs\\final_sprint\\smoke_A\\2026-12-12_200547",
+    "metrics_updates": [
+      1,
+      2
+    ],
+    "completed_groups": [
+      1,
+      2
+    ],
+    "optimizer_steps": 2,
+    "final_checkpoint": "checkpoint_2",
+    "valid": true,
+    "adapter_sha256": "f6ea60c89131e753cd046623d5f930cf1cdb8f7d1610a3b5ec44aa7a77a2c18c",
+    "manifest_sha256": "22410450d74141c3790c64d594a942758e27b49ca97b18c5958bb1e22e6432ab",
+    "errors": []
+  },
+  "smoke_B": {
+    "run_dir": "runs\\final_sprint\\smoke_B\\2026-12-12_200900",
+    "metrics_updates": [
+      1,
+      2
+    ],
+    "completed_groups": [
+      1,
+      2
+    ],
+    "optimizer_steps": 2,
+    "final_checkpoint": "checkpoint_2",
+    "valid": true,
+    "adapter_sha256": "a337c5a711b859fba9f8f72b4993837e12d83f352121446dbd9459526eed39f1",
+    "manifest_sha256": "8bf0bb42a0b28610e4d24e0f17096f13c3474e2bb87eadb65061b69f21bd5d80",
+    "errors": []
+  }
+}

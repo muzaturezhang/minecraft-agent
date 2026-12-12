@@ -1,0 +1,62 @@
+{
+  "directory": "runs\\final_sprint\\eval12_repeat\\2026-12-12_182522_evaluation",
+  "evaluation_sha256": "e2449cb9880c0deb610c3b08ffa78395b2f4508ddc071a87d03e8169d359c831",
+  "context_sha256": "4da9d320a78feea2d0cb81910038770515913720df3dc5c1f885bbb74ac3345a",
+  "adapter_path": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\models\\rl_78",
+  "adapter_sha256": "3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049",
+  "adapter_sha256_expected": "3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049",
+  "adapter_hash_ok": true,
+  "max_steps_config": 12,
+  "max_steps_ok": true,
+  "scenarios": 150,
+  "scenarios_ok": true,
+  "task_ids_unique": true,
+  "success_count": 118,
+  "success_rate": 0.7866666666666666,
+  "schema_valid_rate": 1.0,
+  "execution_valid_rate": 0.700952380952381,
+  "mean_steps": 7.0,
+  "step_range": [
+    1,
+    12
+  ],
+  "steps_above_config": 0,
+  "by_difficulty": {
+    "L0": {
+      "scenarios": 30,
+      "success_rate": 1.0,
+      "mean_steps": 2.933333333333333,
+      "mean_reward": 0.9623333333333332,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.9431818181818182
+    },
+    "L1": {
+      "scenarios": 60,
+      "success_rate": 0.7666666666666667,
+      "mean_steps": 7.65,
+      "mean_reward": 0.5384999999999999,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.710239651416122
+    },
+    "L2": {
+      "scenarios": 60,
+      "success_rate": 0.7,
+      "mean_steps": 8.383333333333333,
+      "mean_reward": 0.42533333333333334,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6500994035785288
+    }
+  },
+  "failure_last_errors": {
+    "Insufficient cobblestone": 9,
+    "Insufficient oak_planks": 6,
+    "Insufficient oak_log": 4,
+    "Insufficient stick": 3,
+    "Insufficient iron_ingot": 3,
+    "Insufficient raw_beef": 2,
+    "Insufficient raw_iron": 2,
+    "Unknown recipe cobblestone": 1,
+    "Insufficient coal": 1,
+    "Need pickaxe level 1 for cobblestone": 1
+  }
+}

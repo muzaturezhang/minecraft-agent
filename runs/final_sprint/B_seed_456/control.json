@@ -1,0 +1,26 @@
+{
+  "label": "B_seed_456",
+  "config": "configs/final_sprint/B_seed_456.json",
+  "config_sha256": "0c0ddfaadf950ceb3f8a566ee91c7ae9ef5ad3e6e0f3bf0a150bfb5cbbbedf22",
+  "config_canonical_sha256": "167c320d4c3cf185e2291f6914b318f00d797a79ad9030460f5be6684c99eb40",
+  "seed": 456,
+  "started_at": "2026-12-12T15:41:10+00:00",
+  "git_head": "1a8d3d8d6a3ffc7d4f7fb6d10436d831719a3134",
+  "command": [
+    "C:\\Users\\pc\\AppData\\Local\\venvs\\minecraft-agent-local\\Scripts\\python.exe",
+    "scripts/train_rl.py",
+    "--config",
+    "configs/final_sprint/B_seed_456.json"
+  ],
+  "resume": false,
+  "supervisor": false,
+  "preflight_gpu": {
+    "total_mib": 16376,
+    "used_mib": 2307,
+    "util": 2
+  },
+  "preflight_disk_free_bytes": 37576765440,
+  "finished_at": "2026-12-12T16:27:30+00:00",
+  "returncode": 0,
+  "run_dir": "runs\\final_sprint\\B_seed_456\\2026-12-12_234117"
+}

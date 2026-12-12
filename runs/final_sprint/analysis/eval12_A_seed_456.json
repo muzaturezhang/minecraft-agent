@@ -1,0 +1,22 @@
+{
+  "label": "A_seed_456",
+  "adapter_sha256": "bebd3b81f843f788fb0e9b255d2398d61c1504c3cbbf1622721b60825d45a661",
+  "evaluations": {
+    "eval12": {
+      "eval_dir": "runs\\final_sprint\\eval12\\2026-12-13_002741_evaluation",
+      "evaluation_sha256": "226a019c21105d010c907e6224e1a6c566c8e5046187c197d64605d35db8e0f2",
+      "adapter": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\A_seed_456\\2026-12-12_222229\\checkpoint_100",
+      "adapter_sha256": "bebd3b81f843f788fb0e9b255d2398d61c1504c3cbbf1622721b60825d45a661",
+      "success_count": 121,
+      "success_rate": 0.8066666666666666
+    },
+    "eval12_repeat": {
+      "eval_dir": "runs\\final_sprint\\eval12_repeat\\2026-12-13_004130_evaluation",
+      "evaluation_sha256": "939ab4a2554be6856f8034fb0cab61db2b58d2a229e8ed78a5985686603e4fbe",
+      "adapter": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\A_seed_456\\2026-12-12_222229\\checkpoint_100",
+      "adapter_sha256": "bebd3b81f843f788fb0e9b255d2398d61c1504c3cbbf1622721b60825d45a661",
+      "success_count": 122,
+      "success_rate": 0.8133333333333334
+    }
+  }
+}

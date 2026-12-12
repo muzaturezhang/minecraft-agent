@@ -1,0 +1,57 @@
+{
+  "models/rl_78/adapter_model.safetensors": {
+    "expected": "3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049",
+    "actual": "3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049",
+    "ok": true
+  },
+  "models/sft_warmup/adapter_model.safetensors": {
+    "expected": "968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d",
+    "actual": "968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d",
+    "ok": true
+  },
+  "outputs/rl_handoff/2026-12-12_030747/checkpoint_100/adapter_model.safetensors": {
+    "expected": "18949034f80e42cd316ea51cbe33f571c01a212cc226adfda3d63f038531f643",
+    "actual": "18949034f80e42cd316ea51cbe33f571c01a212cc226adfda3d63f038531f643",
+    "ok": true
+  },
+  "outputs/rl_handoff_curriculum/2026-12-12_041638/checkpoint_100/adapter_model.safetensors": {
+    "expected": "a0312030f446ad9f19991a3f35e96b73c337596e146c4886781c853af340b023",
+    "actual": "a0312030f446ad9f19991a3f35e96b73c337596e146c4886781c853af340b023",
+    "ok": true
+  },
+  "data/datasets/recovery_v2/pool.json": {
+    "expected": "87d3fdc282a7b37ab75bfc43c5cba8e2e6eb4be10540ead0b21c4e8cc4bbf4f8",
+    "actual": "87d3fdc282a7b37ab75bfc43c5cba8e2e6eb4be10540ead0b21c4e8cc4bbf4f8",
+    "ok": true
+  },
+  "data/datasets/rl_curriculum_v2/pool.json": {
+    "expected": "491fa6590bdfd52fbe46043da1ca6755e19592a52bc9d9f2da7d2fe0f30b5c44",
+    "actual": "491fa6590bdfd52fbe46043da1ca6755e19592a52bc9d9f2da7d2fe0f30b5c44",
+    "ok": true
+  },
+  "data/datasets/multistep_v1/tasks.json": {
+    "expected": "0348ae3722b16753ed16aa2f4d879ca2082865858b6fa32abef4fd87d961a4c7",
+    "actual": "0348ae3722b16753ed16aa2f4d879ca2082865858b6fa32abef4fd87d961a4c7",
+    "ok": true
+  },
+  "data/datasets/multistep_v1/recipe_catalog.json": {
+    "expected": "1a5274e77e91602cbfbc72eed6c020ed074e73f13452f5422d846fc9e24d2c7d",
+    "actual": "1a5274e77e91602cbfbc72eed6c020ed074e73f13452f5422d846fc9e24d2c7d",
+    "ok": true
+  },
+  "outputs/rl_evaluation/2026-12-12_025237_evaluation/evaluation.json": {
+    "expected": "a2021a6451b085432d6f846604b8f5e2d31974e322aff3fdca2a76f457cdedf3",
+    "actual": "a2021a6451b085432d6f846604b8f5e2d31974e322aff3fdca2a76f457cdedf3",
+    "ok": true
+  },
+  "outputs/rl_evaluation/2026-12-12_040230_evaluation/evaluation.json": {
+    "expected": "ed31379c7e33055b282a6e79455993101199df214cd4d21df744c361a34f8c4c",
+    "actual": "ed31379c7e33055b282a6e79455993101199df214cd4d21df744c361a34f8c4c",
+    "ok": true
+  },
+  "outputs/rl_evaluation/2026-12-12_050819_evaluation/evaluation.json": {
+    "expected": "7593562183c307b91aaf33834edeae9880d072c6764a9da76d5818f7d563c943",
+    "actual": "7593562183c307b91aaf33834edeae9880d072c6764a9da76d5818f7d563c943",
+    "ok": true
+  }
+}

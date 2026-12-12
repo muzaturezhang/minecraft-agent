@@ -1,0 +1,5517 @@
+{
+  "metrics": {
+    "scenarios": 30,
+    "success_rate": 0.8,
+    "mean_steps": 6.466666666666667,
+    "mean_reward": 0.6136666666666666,
+    "schema_valid_rate": 1.0,
+    "execution_valid_rate": 0.7164948453608248,
+    "by_difficulty": {
+      "L0": {
+        "scenarios": 9,
+        "success_rate": 1.0,
+        "mean_steps": 3.111111111111111,
+        "mean_reward": 0.9633333333333334,
+        "schema_valid_rate": 1.0,
+        "execution_valid_rate": 0.9642857142857143
+      },
+      "L1": {
+        "scenarios": 11,
+        "success_rate": 0.7272727272727273,
+        "mean_steps": 7.2727272727272725,
+        "mean_reward": 0.5272727272727272,
+        "schema_valid_rate": 1.0,
+        "execution_valid_rate": 0.7375
+      },
+      "L2": {
+        "scenarios": 10,
+        "success_rate": 0.7,
+        "mean_steps": 8.6,
+        "mean_reward": 0.3939999999999999,
+        "schema_valid_rate": 1.0,
+        "execution_valid_rate": 0.6162790697674418
+      }
+    },
+    "by_partition": {
+      "None": {
+        "scenarios": 30,
+        "success_rate": 0.8,
+        "mean_steps": 6.466666666666667,
+        "mean_reward": 0.6136666666666666,
+        "schema_valid_rate": 1.0,
+        "execution_valid_rate": 0.7164948453608248
+      }
+    }
+  },
+  "episodes": [
+    {
+      "task_id": "valid_main_A_oak_log_L0_002",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.99,
+      "success": true,
+      "steps": 1,
+      "infos": [
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        }
+      ],
+      "generated_tokens": 19
+    },
+    {
+      "task_id": "valid_main_B_oak_planks_L0_001",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.98,
+      "success": true,
+      "steps": 2,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 3,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 15,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 16
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 16,
+            "oak_log": -4
+          }
+        }
+      ],
+      "generated_tokens": 40
+    },
+    {
+      "task_id": "valid_main_C_iron_pickaxe_L0_000",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.95,
+      "success": true,
+      "steps": 5,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stick": -2,
+            "wooden_pickaxe": 1,
+            "oak_planks": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 49,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 49,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 49
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "iron_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "iron_pickaxe": 1,
+            "stick": -2,
+            "iron_ingot": -3
+          }
+        }
+      ],
+      "generated_tokens": 98
+    },
+    {
+      "task_id": "valid_main_A_cobblestone_L1_001",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.84,
+      "success": true,
+      "steps": 6,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 8,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":8,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "wooden_pickaxe": 1,
+            "stick": -2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 8,
+              "item": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "oak_log",
+              "count": 8
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 8
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient cobblestone",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"stone_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 8,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 8,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 8
+          }
+        }
+      ],
+      "generated_tokens": 122
+    },
+    {
+      "task_id": "valid_main_B_stick_L1_003",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.82,
+      "success": true,
+      "steps": 8,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 3,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 11,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 12
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 12,
+            "oak_log": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 18,
+              "item": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "oak_log",
+              "count": 18
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 18
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 11,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":11,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 11,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 12
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 12,
+            "oak_log": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 29,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":29,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 11,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 12
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -6,
+            "stick": 12
+          }
+        }
+      ],
+      "generated_tokens": 163
+    },
+    {
+      "task_id": "valid_main_C_iron_pickaxe_L1_002",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.89,
+      "success": true,
+      "steps": 6,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 10,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 10,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 10
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "iron_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "iron_pickaxe": 1,
+            "stick": -2,
+            "iron_ingot": -3
+          }
+        }
+      ],
+      "generated_tokens": 115
+    },
+    {
+      "task_id": "valid_main_D_cooked_beef_L1_001",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.98,
+      "success": true,
+      "steps": 2,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 15,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 15,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 15
+          }
+        },
+        {
+          "tool_call": {
+            "name": "smelt_item",
+            "arguments": {
+              "count": 15,
+              "fuel": "coal",
+              "input": "raw_beef"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "smelt",
+              "item": "cooked_beef",
+              "count": 15
+            }
+          ],
+          "inventory_delta": {
+            "coal": -2,
+            "cooked_beef": 15,
+            "raw_beef": -15
+          }
+        }
+      ],
+      "generated_tokens": 43
+    },
+    {
+      "task_id": "valid_main_E_wooden_pickaxe_L1_000",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": -0.11999999999999998,
+      "success": false,
+      "steps": 12,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "budget"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 2,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "stick": -2,
+            "wooden_pickaxe": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 2,
+              "item": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "oak_log",
+              "count": 2
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 2,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "stick": -2,
+            "wooden_pickaxe": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "equip_item",
+            "arguments": {
+              "item": "wooden_pickaxe",
+              "slot": "hand"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "equip",
+              "item": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 2,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 2,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "stick": -2,
+            "wooden_pickaxe": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 2,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 2
+          }
+        }
+      ],
+      "generated_tokens": 237
+    },
+    {
+      "task_id": "valid_main_A_cobblestone_L2_000",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": 0.9199999999999999,
+      "success": true,
+      "steps": 3,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 11,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":11,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 21,
+              "item": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "cobblestone",
+              "count": 21
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 21
+          }
+        }
+      ],
+      "generated_tokens": 66
+    },
+    {
+      "task_id": "valid_main_B_torch_L2_004",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": 0.88,
+      "success": true,
+      "steps": 7,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 1,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 2,
+              "item": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "coal",
+              "count": 2
+            }
+          ],
+          "inventory_delta": {
+            "coal": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 12,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 12,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 12
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "torch"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "torch",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "coal": -1,
+            "stick": -1,
+            "torch": 4
+          }
+        }
+      ],
+      "generated_tokens": 136
+    },
+    {
+      "task_id": "valid_main_C_stone_pickaxe_L2_003",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": 0.82,
+      "success": true,
+      "steps": 8,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 29,
+              "item": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "cobblestone",
+              "count": 29
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 29
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"stone_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 1,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stone_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stone_pickaxe": 1,
+            "stick": -2,
+            "cobblestone": -3
+          }
+        }
+      ],
+      "generated_tokens": 159
+    },
+    {
+      "task_id": "valid_main_D_cooked_beef_L2_003",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": -0.52,
+      "success": false,
+      "steps": 12,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient coal",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for coal",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Resource unavailable: raw_beef",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient coal",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "budget"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 12,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 12,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 12
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 12,
+              "item": "raw_beef"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "raw_beef",
+              "count": 12
+            }
+          ],
+          "inventory_delta": {
+            "raw_beef": 12
+          }
+        },
+        {
+          "tool_call": {
+            "name": "smelt_item",
+            "arguments": {
+              "count": 12,
+              "fuel": "coal",
+              "input": "raw_beef"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient coal",
+          "raw_output": "{\"name\":\"smelt_item\",\"arguments\":{\"count\":12,\"fuel\":\"coal\",\"input\":\"raw_beef\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 21,
+              "resource": "coal"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for coal",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":21,\"resource\":\"coal\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_axe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_axe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 12,
+              "resource": "raw_beef"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Resource unavailable: raw_beef",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":12,\"resource\":\"raw_beef\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "smelt_item",
+            "arguments": {
+              "count": 12,
+              "fuel": "coal",
+              "input": "raw_beef"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient coal",
+          "raw_output": "{\"name\":\"smelt_item\",\"arguments\":{\"count\":12,\"fuel\":\"coal\",\"input\":\"raw_beef\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        }
+      ],
+      "generated_tokens": 250
+    },
+    {
+      "task_id": "valid_main_E_iron_pickaxe_L2_001",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": 0.86,
+      "success": true,
+      "steps": 9,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient iron_ingot",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient iron_ingot",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"iron_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 3,
+              "item": "iron_ingot"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "iron_ingot",
+              "count": 3
+            }
+          ],
+          "inventory_delta": {
+            "iron_ingot": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 1,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stick": -2,
+            "wooden_pickaxe": 1,
+            "oak_planks": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 2,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "iron_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "iron_pickaxe": 1,
+            "stick": -2,
+            "iron_ingot": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 2,
+              "tool": "iron_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 2
+          }
+        }
+      ],
+      "generated_tokens": 173
+    },
+    {
+      "task_id": "valid_main_A_oak_log_L0_006",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.91,
+      "success": true,
+      "steps": 4,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 12,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 12,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 12
+          }
+        }
+      ],
+      "generated_tokens": 79
+    },
+    {
+      "task_id": "valid_main_B_oak_planks_L0_003",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.98,
+      "success": true,
+      "steps": 2,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 4,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        }
+      ],
+      "generated_tokens": 39
+    },
+    {
+      "task_id": "valid_main_C_stone_axe_L0_001",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.97,
+      "success": true,
+      "steps": 3,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_axe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stone_axe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stick": -2,
+            "stone_axe": 1,
+            "cobblestone": -3
+          }
+        }
+      ],
+      "generated_tokens": 58
+    },
+    {
+      "task_id": "valid_main_A_coal_L1_002",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.95,
+      "success": true,
+      "steps": 5,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 1,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 4,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "wooden_pickaxe": 1,
+            "stick": -2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 1,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 1
+          }
+        }
+      ],
+      "generated_tokens": 99
+    },
+    {
+      "task_id": "valid_main_B_stick_L1_000",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.6599999999999999,
+      "success": true,
+      "steps": 9,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick in container",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 3,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 12,
+              "item": "stick"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":12,\"item\":\"stick\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 4,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 12,
+              "item": "stick"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick in container",
+          "raw_output": "{\"name\":\"retrieve_items\",\"arguments\":{\"container\":\"supply_chest\",\"count\":12,\"item\":\"stick\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 12,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":12,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 20,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 20,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 20
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 12,
+              "item": "stick"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":12,\"item\":\"stick\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 12,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 12
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 12,
+            "oak_log": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 12,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 12
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -6,
+            "stick": 12
+          }
+        }
+      ],
+      "generated_tokens": 179
+    },
+    {
+      "task_id": "valid_main_C_wooden_pickaxe_L1_002",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.97,
+      "success": true,
+      "steps": 3,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 1,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "wooden_pickaxe": 1,
+            "stick": -2
+          }
+        }
+      ],
+      "generated_tokens": 59
+    },
+    {
+      "task_id": "valid_main_D_cooked_beef_L1_000",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": -0.32,
+      "success": false,
+      "steps": 12,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient raw_beef",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Resource unavailable: cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient raw_beef",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "budget"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 5,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 5,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 5
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 5,
+              "item": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "coal",
+              "count": 5
+            }
+          ],
+          "inventory_delta": {
+            "coal": 5
+          }
+        },
+        {
+          "tool_call": {
+            "name": "smelt_item",
+            "arguments": {
+              "count": 5,
+              "fuel": "coal",
+              "input": "raw_beef"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient raw_beef",
+          "raw_output": "{\"name\":\"smelt_item\",\"arguments\":{\"count\":5,\"fuel\":\"coal\",\"input\":\"raw_beef\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "stick": -2,
+            "wooden_pickaxe": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 40,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 40,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 40
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stone_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stone_pickaxe": 1,
+            "stick": -2,
+            "cobblestone": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Resource unavailable: cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stone_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stone_pickaxe": 1,
+            "stick": -2,
+            "cobblestone": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "smelt_item",
+            "arguments": {
+              "count": 5,
+              "fuel": "coal",
+              "input": "raw_beef"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient raw_beef",
+          "raw_output": "{\"name\":\"smelt_item\",\"arguments\":{\"count\":5,\"fuel\":\"coal\",\"input\":\"raw_beef\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        }
+      ],
+      "generated_tokens": 245
+    },
+    {
+      "task_id": "valid_main_E_iron_pickaxe_L1_000",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": 0.95,
+      "success": true,
+      "steps": 5,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 3,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "iron_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "iron_pickaxe": 1,
+            "stick": -2,
+            "iron_ingot": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 3,
+              "item": "iron_ingot"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "iron_ingot",
+              "count": 3
+            }
+          ],
+          "inventory_delta": {
+            "iron_ingot": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stick": -2,
+            "wooden_pickaxe": 1,
+            "oak_planks": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 3,
+              "tool": "iron_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 3
+          }
+        }
+      ],
+      "generated_tokens": 98
+    },
+    {
+      "task_id": "valid_main_A_coal_L2_000",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": 0.97,
+      "success": true,
+      "steps": 3,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 1,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 8,
+              "item": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "coal",
+              "count": 8
+            }
+          ],
+          "inventory_delta": {
+            "coal": 8
+          }
+        }
+      ],
+      "generated_tokens": 62
+    },
+    {
+      "task_id": "valid_main_B_torch_L2_001",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": 0.77,
+      "success": true,
+      "steps": 8,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient coal",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 3,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 7,
+              "item": "torch"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient coal",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":7,\"item\":\"torch\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 21,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 21,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 21
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 7,
+              "item": "torch"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":7,\"item\":\"torch\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "stone_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stone_pickaxe": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 7,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 8
+            }
+          ],
+          "inventory_delta": {
+            "stick": 8,
+            "oak_planks": -4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 7,
+              "item": "torch"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "torch",
+              "count": 8
+            }
+          ],
+          "inventory_delta": {
+            "coal": -2,
+            "stick": -2,
+            "torch": 8
+          }
+        }
+      ],
+      "generated_tokens": 150
+    },
+    {
+      "task_id": "valid_main_C_iron_pickaxe_L2_002",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": -0.42000000000000004,
+      "success": false,
+      "steps": 12,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient iron_ingot",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient iron_ingot",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient iron_ingot",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "budget"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 2,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 2,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 2
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 44,
+              "item": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "cobblestone",
+              "count": 44
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 44
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient iron_ingot",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"iron_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 12,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 12,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 12
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient iron_ingot",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"iron_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient iron_ingot",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"iron_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 3,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 3
+          }
+        }
+      ],
+      "generated_tokens": 233
+    },
+    {
+      "task_id": "valid_main_D_cooked_beef_L2_002",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": 0.6799999999999999,
+      "success": true,
+      "steps": 12,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stone_pickaxe in container",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient coal",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 3,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stone_pickaxe in container",
+          "raw_output": "{\"name\":\"retrieve_items\",\"arguments\":{\"container\":\"supply_chest\",\"count\":3,\"item\":\"stone_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "smelt_item",
+            "arguments": {
+              "count": 3,
+              "fuel": "coal",
+              "input": "raw_beef"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient coal",
+          "raw_output": "{\"name\":\"smelt_item\",\"arguments\":{\"count\":3,\"fuel\":\"coal\",\"input\":\"raw_beef\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "stick": -2,
+            "wooden_pickaxe": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 12,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 12,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 12
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stick"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"stick\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 6,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 6,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 6
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 3,
+              "tool": "wooden_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stone_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stick": -2,
+            "stone_pickaxe": 1,
+            "cobblestone": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 3,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "smelt_item",
+            "arguments": {
+              "count": 3,
+              "fuel": "coal",
+              "input": "raw_beef"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "smelt",
+              "item": "cooked_beef",
+              "count": 3
+            }
+          ],
+          "inventory_delta": {
+            "coal": -1,
+            "cooked_beef": 3,
+            "raw_beef": -3
+          }
+        }
+      ],
+      "generated_tokens": 243
+    },
+    {
+      "task_id": "valid_main_E_wooden_pickaxe_L2_001",
+      "difficulty": "L2",
+      "test_partition": null,
+      "reward": -1.02,
+      "success": false,
+      "steps": 12,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_log",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_log",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "budget"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "oak_planks"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_log",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"oak_planks\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 3,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "stick",
+              "count": 3
+            }
+          ],
+          "inventory_delta": {
+            "stick": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "oak_planks"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_log",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"oak_planks\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":3,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stick"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"stick\"}}",
+          "inventory_delta": {}
+        }
+      ],
+      "generated_tokens": 235
+    },
+    {
+      "task_id": "valid_main_A_coal_L0_000",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.96,
+      "success": true,
+      "steps": 4,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 1,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -3,
+            "stick": -2,
+            "wooden_pickaxe": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 6,
+              "resource": "coal"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "coal",
+              "count": 6,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "coal": 6
+          }
+        }
+      ],
+      "generated_tokens": 76
+    },
+    {
+      "task_id": "valid_main_B_oak_planks_L0_002",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.98,
+      "success": true,
+      "steps": 2,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 1,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 1,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        }
+      ],
+      "generated_tokens": 39
+    },
+    {
+      "task_id": "valid_main_C_iron_pickaxe_L0_001",
+      "difficulty": "L0",
+      "test_partition": null,
+      "reward": 0.95,
+      "success": true,
+      "steps": 5,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": true,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "success"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 3,
+              "resource": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "oak_log",
+              "count": 3,
+              "tool": null
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "wooden_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "stick": -2,
+            "wooden_pickaxe": 1,
+            "oak_planks": -3
+          }
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 12,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "harvest",
+              "item": "cobblestone",
+              "count": 12,
+              "tool": "stone_pickaxe"
+            }
+          ],
+          "inventory_delta": {
+            "cobblestone": 12
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "iron_pickaxe"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "iron_pickaxe",
+              "count": 1
+            }
+          ],
+          "inventory_delta": {
+            "iron_pickaxe": 1,
+            "stick": -2,
+            "iron_ingot": -3
+          }
+        }
+      ],
+      "generated_tokens": 98
+    },
+    {
+      "task_id": "valid_main_A_cobblestone_L1_002",
+      "difficulty": "L1",
+      "test_partition": null,
+      "reward": -0.8200000000000001,
+      "success": false,
+      "steps": 12,
+      "infos": [
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_log",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient oak_planks",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient stick",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Need pickaxe level 1 for cobblestone",
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": true,
+          "error": null,
+          "reason": "continue"
+        },
+        {
+          "success": false,
+          "schema_valid": true,
+          "execution_valid": false,
+          "error": "Insufficient cobblestone",
+          "reason": "budget"
+        }
+      ],
+      "history": [
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 9,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":9,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_log",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":2,\"item\":\"oak_planks\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "retrieve_items",
+            "arguments": {
+              "container": "supply_chest",
+              "count": 4,
+              "item": "oak_log"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "retrieve",
+              "item": "oak_log",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_log": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient oak_planks",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 9,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":9,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient cobblestone",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"stone_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 9,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":9,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "oak_planks"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "oak_planks",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": 4,
+            "oak_log": -1
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "wooden_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient stick",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"wooden_pickaxe\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "collect_resource",
+            "arguments": {
+              "count": 9,
+              "resource": "cobblestone"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Need pickaxe level 1 for cobblestone",
+          "raw_output": "{\"name\":\"collect_resource\",\"arguments\":{\"count\":9,\"resource\":\"cobblestone\"}}",
+          "inventory_delta": {}
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 2,
+              "item": "stick"
+            }
+          },
+          "status": "success",
+          "events": [
+            {
+              "type": "craft",
+              "item": "stick",
+              "count": 4
+            }
+          ],
+          "inventory_delta": {
+            "oak_planks": -2,
+            "stick": 4
+          }
+        },
+        {
+          "tool_call": {
+            "name": "craft_item",
+            "arguments": {
+              "count": 1,
+              "item": "stone_pickaxe"
+            }
+          },
+          "status": "error",
+          "events": [],
+          "error": "Insufficient cobblestone",
+          "raw_output": "{\"name\":\"craft_item\",\"arguments\":{\"count\":1,\"item\":\"stone_pickaxe\"}}",
+          "inventory_delta": {}
+        }
+      ],
+      "generated_tokens": 236
+    }
+  ]
+}

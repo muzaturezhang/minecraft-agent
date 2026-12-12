@@ -1,0 +1,157 @@
+B_seed_456: starting eval12
+{
+  "directory": "runs\\final_sprint\\eval12\\2026-12-13_005524_evaluation",
+  "evaluation_sha256": "ef02d9d8c40f2e49090e80cbb31adca27eb1ee9dc5140a3030c6b3b76fd4ddea",
+  "context_sha256": "79df99ded36f45b6e3a924924a59e5b8b0554cff5a7807643a51dc4a5caa580a",
+  "adapter_path": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\B_seed_456\\2026-12-12_234117\\checkpoint_100",
+  "adapter_sha256": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+  "adapter_sha256_expected": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+  "adapter_hash_ok": true,
+  "max_steps_config": 12,
+  "max_steps_ok": true,
+  "scenarios": 150,
+  "scenarios_ok": true,
+  "task_ids_unique": true,
+  "success_count": 121,
+  "success_rate": 0.8066666666666666,
+  "schema_valid_rate": 1.0,
+  "execution_valid_rate": 0.7151277013752456,
+  "mean_steps": 6.786666666666667,
+  "step_range": [
+    1,
+    12
+  ],
+  "steps_above_config": 0,
+  "by_difficulty": {
+    "L0": {
+      "scenarios": 30,
+      "success_rate": 1.0,
+      "mean_steps": 3.1333333333333333,
+      "mean_reward": 0.960333333333333,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.9468085106382979
+    },
+    "L1": {
+      "scenarios": 60,
+      "success_rate": 0.8166666666666667,
+      "mean_steps": 7.033333333333333,
+      "mean_reward": 0.6379999999999999,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7630331753554502
+    },
+    "L2": {
+      "scenarios": 60,
+      "success_rate": 0.7,
+      "mean_steps": 8.366666666666667,
+      "mean_reward": 0.4263333333333334,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6314741035856574
+    }
+  },
+  "failure_last_errors": {
+    "Insufficient oak_planks": 7,
+    "Insufficient cobblestone": 4,
+    "Insufficient iron_ingot": 4,
+    "Need pickaxe level 1 for cobblestone": 3,
+    "Insufficient coal": 2,
+    "Need pickaxe level 1 for coal": 1,
+    "Need pickaxe level 2 for raw_iron": 1,
+    "Resource unavailable: cobblestone": 1,
+    "Resource unavailable: coal": 1,
+    "Insufficient stick": 1,
+    "Resource unavailable: oak_log": 1,
+    "Insufficient raw_iron": 1,
+    "Insufficient oak_log": 1,
+    "no_error_reported": 1
+  }
+}
+B_seed_456/eval12: 121/150 -> runs\final_sprint\eval12\2026-12-13_005524_evaluation
+B_seed_456: starting eval12_repeat
+{
+  "directory": "runs\\final_sprint\\eval12_repeat\\2026-12-13_010909_evaluation",
+  "evaluation_sha256": "851ebd44c68406ea3de5a08e8594590acdd549961904417c4d118940e7824da7",
+  "context_sha256": "ebf7e7ba5f480631980acfcb66f05e4438676b36c396c43579eb5b4b2bced467",
+  "adapter_path": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\B_seed_456\\2026-12-12_234117\\checkpoint_100",
+  "adapter_sha256": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+  "adapter_sha256_expected": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+  "adapter_hash_ok": true,
+  "max_steps_config": 12,
+  "max_steps_ok": true,
+  "scenarios": 150,
+  "scenarios_ok": true,
+  "task_ids_unique": true,
+  "success_count": 121,
+  "success_rate": 0.8066666666666666,
+  "schema_valid_rate": 1.0,
+  "execution_valid_rate": 0.7123152709359606,
+  "mean_steps": 6.766666666666667,
+  "step_range": [
+    1,
+    12
+  ],
+  "steps_above_config": 0,
+  "by_difficulty": {
+    "L0": {
+      "scenarios": 30,
+      "success_rate": 1.0,
+      "mean_steps": 3.0,
+      "mean_reward": 0.9633333333333332,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.9555555555555556
+    },
+    "L1": {
+      "scenarios": 60,
+      "success_rate": 0.8166666666666667,
+      "mean_steps": 6.95,
+      "mean_reward": 0.643,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7745803357314148
+    },
+    "L2": {
+      "scenarios": 60,
+      "success_rate": 0.7,
+      "mean_steps": 8.466666666666667,
+      "mean_reward": 0.4153333333333334,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6181102362204725
+    }
+  },
+  "failure_last_errors": {
+    "Insufficient oak_planks": 8,
+    "Insufficient cobblestone": 4,
+    "Insufficient iron_ingot": 4,
+    "Need pickaxe level 1 for cobblestone": 3,
+    "Insufficient coal": 2,
+    "Need pickaxe level 1 for coal": 1,
+    "Need pickaxe level 2 for raw_iron": 1,
+    "Resource unavailable: coal": 1,
+    "Insufficient stick": 1,
+    "Insufficient raw_beef": 1,
+    "Insufficient raw_iron": 1,
+    "Insufficient oak_log": 1,
+    "no_error_reported": 1
+  }
+}
+B_seed_456/eval12_repeat: 121/150 -> runs\final_sprint\eval12_repeat\2026-12-13_010909_evaluation
+{
+  "label": "B_seed_456",
+  "adapter_sha256": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+  "evaluations": {
+    "eval12": {
+      "eval_dir": "runs\\final_sprint\\eval12\\2026-12-13_005524_evaluation",
+      "evaluation_sha256": "ef02d9d8c40f2e49090e80cbb31adca27eb1ee9dc5140a3030c6b3b76fd4ddea",
+      "adapter": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\B_seed_456\\2026-12-12_234117\\checkpoint_100",
+      "adapter_sha256": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+      "success_count": 121,
+      "success_rate": 0.8066666666666666
+    },
+    "eval12_repeat": {
+      "eval_dir": "runs\\final_sprint\\eval12_repeat\\2026-12-13_010909_evaluation",
+      "evaluation_sha256": "851ebd44c68406ea3de5a08e8594590acdd549961904417c4d118940e7824da7",
+      "adapter": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\B_seed_456\\2026-12-12_234117\\checkpoint_100",
+      "adapter_sha256": "7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a",
+      "success_count": 121,
+      "success_rate": 0.8066666666666666
+    }
+  }
+}

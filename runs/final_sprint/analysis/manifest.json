@@ -1,0 +1,81 @@
+[
+  {
+    "label": "baseline_seed42",
+    "role": "baseline",
+    "seed": 42,
+    "evals12": [
+      "outputs\\rl_evaluation\\2026-12-12_025237_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval12_repeat\\2026-12-12_182522_evaluation\\evaluation.json"
+    ],
+    "evals16": [
+      "runs\\final_sprint\\eval16\\2026-12-12_173353_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval16_repeat\\2026-12-12_191245_evaluation\\evaluation.json"
+    ]
+  },
+  {
+    "label": "A_seed42",
+    "role": "A",
+    "seed": 42,
+    "evals12": [
+      "outputs\\rl_evaluation\\2026-12-12_040230_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval12_repeat\\2026-12-12_184133_evaluation\\evaluation.json"
+    ],
+    "evals16": [
+      "runs\\final_sprint\\eval16\\2026-12-12_175139_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval16_repeat\\2026-12-12_193105_evaluation\\evaluation.json"
+    ]
+  },
+  {
+    "label": "B_seed42",
+    "role": "B",
+    "seed": 42,
+    "evals12": [
+      "outputs\\rl_evaluation\\2026-12-12_050819_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval12_repeat\\2026-12-12_185756_evaluation\\evaluation.json"
+    ],
+    "evals16": [
+      "runs\\final_sprint\\eval16\\2026-12-12_180825_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval16_repeat\\2026-12-12_194822_evaluation\\evaluation.json"
+    ]
+  },
+  {
+    "label": "A_seed123",
+    "role": "A",
+    "seed": 123,
+    "evals12": [
+      "runs\\final_sprint\\eval12\\2026-12-12_215505_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval12_repeat\\2026-12-12_220839_evaluation\\evaluation.json"
+    ],
+    "train": "runs\\final_sprint\\A_seed_123\\2026-12-12_201217"
+  },
+  {
+    "label": "A_seed456",
+    "role": "A",
+    "seed": 456,
+    "evals12": [
+      "runs\\final_sprint\\eval12\\2026-12-13_002741_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval12_repeat\\2026-12-13_004130_evaluation\\evaluation.json"
+    ],
+    "train": "runs\\final_sprint\\A_seed_456\\2026-12-12_222229"
+  },
+  {
+    "label": "B_seed123",
+    "role": "B",
+    "seed": 123,
+    "evals12": [
+      "runs\\final_sprint\\eval12\\2026-12-12_231241_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval12_repeat\\2026-12-12_232655_evaluation\\evaluation.json"
+    ],
+    "train": "runs\\final_sprint\\B_seed_123\\2026-12-12_210324"
+  },
+  {
+    "label": "B_seed456",
+    "role": "B",
+    "seed": 456,
+    "evals12": [
+      "runs\\final_sprint\\eval12\\2026-12-13_005524_evaluation\\evaluation.json",
+      "runs\\final_sprint\\eval12_repeat\\2026-12-13_010909_evaluation\\evaluation.json"
+    ],
+    "train": "runs\\final_sprint\\B_seed_456\\2026-12-12_234117"
+  }
+]

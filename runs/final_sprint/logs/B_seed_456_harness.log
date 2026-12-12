@@ -1,0 +1,16 @@
+actor_sha256=3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049
+reference_sha256=968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d
+adaptive_curriculum_path_sha256=491fa6590bdfd52fbe46043da1ca6755e19592a52bc9d9f2da7d2fe0f30b5c44
+RUN_DIR=C:\Users\pc\Desktop\minecraft-agent-main-lf-5f3f195\runs\final_sprint\B_seed_456\2026-12-12_234117
+B_seed_456: update=1 success=1.0 seconds=23.3
+B_seed_456: update=10 success=1.0 seconds=22.9
+B_seed_456: update=20 success=0.75 seconds=33.7
+B_seed_456: update=30 success=0.0 seconds=44.8
+B_seed_456: update=40 success=1.0 seconds=15.1
+B_seed_456: update=50 success=0.25 seconds=49.0
+B_seed_456: update=60 success=1.0 seconds=22.4
+B_seed_456: update=70 success=0.0 seconds=44.9
+B_seed_456: update=80 success=0.25 seconds=42.0
+B_seed_456: update=90 success=1.0 seconds=11.7
+B_seed_456: update=100 success=1.0 seconds=25.4
+B_seed_456: OK run_dir=C:\Users\pc\Desktop\minecraft-agent-main-lf-5f3f195\runs\final_sprint\B_seed_456\2026-12-12_234117 adapter=7451c10063f9c4bccfc7dabc79181db6b7cdae9c8ee3e1c2d6a1e918b026367a

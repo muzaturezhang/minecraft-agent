@@ -1,0 +1,62 @@
+{
+  "directory": "runs\\final_sprint\\eval12\\2026-12-13_002741_evaluation",
+  "evaluation_sha256": "226a019c21105d010c907e6224e1a6c566c8e5046187c197d64605d35db8e0f2",
+  "context_sha256": "43b969acd490c042343405ac5eadec79266d809ad5e3d58698827f443ec08260",
+  "adapter_path": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\A_seed_456\\2026-12-12_222229\\checkpoint_100",
+  "adapter_sha256": "bebd3b81f843f788fb0e9b255d2398d61c1504c3cbbf1622721b60825d45a661",
+  "adapter_sha256_expected": "bebd3b81f843f788fb0e9b255d2398d61c1504c3cbbf1622721b60825d45a661",
+  "adapter_hash_ok": true,
+  "max_steps_config": 12,
+  "max_steps_ok": true,
+  "scenarios": 150,
+  "scenarios_ok": true,
+  "task_ids_unique": true,
+  "success_count": 121,
+  "success_rate": 0.8066666666666666,
+  "schema_valid_rate": 1.0,
+  "execution_valid_rate": 0.7,
+  "mean_steps": 6.8,
+  "step_range": [
+    1,
+    12
+  ],
+  "steps_above_config": 0,
+  "by_difficulty": {
+    "L0": {
+      "scenarios": 30,
+      "success_rate": 1.0,
+      "mean_steps": 3.2,
+      "mean_reward": 0.9513333333333331,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.90625
+    },
+    "L1": {
+      "scenarios": 60,
+      "success_rate": 0.7833333333333333,
+      "mean_steps": 7.3,
+      "mean_reward": 0.5611666666666666,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7146118721461188
+    },
+    "L2": {
+      "scenarios": 60,
+      "success_rate": 0.7333333333333333,
+      "mean_steps": 8.1,
+      "mean_reward": 0.4698333333333332,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6460905349794238
+    }
+  },
+  "failure_last_errors": {
+    "Insufficient oak_planks": 8,
+    "Insufficient cobblestone": 4,
+    "Insufficient oak_log": 4,
+    "Need pickaxe level 1 for coal": 3,
+    "Insufficient iron_ingot": 3,
+    "Need pickaxe level 2 for raw_iron": 2,
+    "Insufficient stick": 2,
+    "Resource unavailable: cobblestone": 1,
+    "Insufficient raw_beef": 1,
+    "no_error_reported": 1
+  }
+}

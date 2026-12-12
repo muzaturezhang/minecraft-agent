@@ -1,0 +1,63 @@
+{
+  "directory": "runs\\final_sprint\\eval12_repeat\\2026-12-12_220839_evaluation",
+  "evaluation_sha256": "1fcd791bfe92e1b52e41f2f4a07bdb1430696d4e1ae824740116644e0c325ddd",
+  "context_sha256": "2527fbdc0fe758a4fe70f358920ac73ea4f15580e6c673c9c57eb5aaf8e7e594",
+  "adapter_path": "C:\\Users\\pc\\Desktop\\minecraft-agent-main-lf-5f3f195\\runs\\final_sprint\\A_seed_123\\2026-12-12_201217\\checkpoint_100",
+  "adapter_sha256": "e61ec75585836c7a5c20d3575446aac68db76e9adfa466222c0c959c00c3f5f6",
+  "adapter_sha256_expected": "e61ec75585836c7a5c20d3575446aac68db76e9adfa466222c0c959c00c3f5f6",
+  "adapter_hash_ok": true,
+  "max_steps_config": 12,
+  "max_steps_ok": true,
+  "scenarios": 150,
+  "scenarios_ok": true,
+  "task_ids_unique": true,
+  "success_count": 123,
+  "success_rate": 0.82,
+  "schema_valid_rate": 1.0,
+  "execution_valid_rate": 0.6978346456692913,
+  "mean_steps": 6.773333333333333,
+  "step_range": [
+    1,
+    12
+  ],
+  "steps_above_config": 0,
+  "by_difficulty": {
+    "L0": {
+      "scenarios": 30,
+      "success_rate": 1.0,
+      "mean_steps": 2.966666666666667,
+      "mean_reward": 0.9619999999999997,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.9438202247191011
+    },
+    "L1": {
+      "scenarios": 60,
+      "success_rate": 0.8166666666666667,
+      "mean_steps": 6.833333333333333,
+      "mean_reward": 0.6141666666666666,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.7170731707317073
+    },
+    "L2": {
+      "scenarios": 60,
+      "success_rate": 0.7333333333333333,
+      "mean_steps": 8.616666666666667,
+      "mean_reward": 0.44799999999999984,
+      "schema_valid_rate": 1.0,
+      "execution_valid_rate": 0.6402321083172147
+    }
+  },
+  "failure_last_errors": {
+    "Insufficient oak_planks": 7,
+    "Insufficient cobblestone": 4,
+    "Insufficient iron_ingot": 3,
+    "Insufficient raw_iron": 3,
+    "Need pickaxe level 2 for raw_iron": 2,
+    "Insufficient oak_log": 2,
+    "Insufficient stick": 2,
+    "Need pickaxe level 1 for coal": 1,
+    "Insufficient raw_beef": 1,
+    "Insufficient coal": 1,
+    "no_error_reported": 1
+  }
+}
