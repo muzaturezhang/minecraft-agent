@@ -107,7 +107,11 @@ def main():
     parser.add_argument('--expected', action='append', default=[],
                         help='name=success_count expectation')
     parser.add_argument('--out', required=True)
+    parser.add_argument('--overwrite', action='store_true',
+                        help='Allow replacing an existing --out file')
     args = parser.parse_args()
+    if Path(args.out).exists() and not args.overwrite:
+        parser.error(f'refusing to overwrite existing {args.out}; pass --overwrite explicitly')
     frozen_ids = valid_task_ids()
     expected = {}
     for spec in args.expected:
