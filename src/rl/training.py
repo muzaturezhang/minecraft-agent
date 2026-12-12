@@ -396,21 +396,51 @@ def train(cfg, resume=None, config_path=None):
                 pause=lambda u=update: request_pause(u))
             if paused:
                 return run
+        final_name = f'checkpoint_{cfg["updates"]}'
+        final_info = verify_checkpoint(
+            run / final_name, cfg=cfg, expected_run_id=run_id,
+            expected_config_sha256=config_sha256(cfg),
+            expected_source_sha256=source_sha256,
+            expected_data_sha256=data_hash,
+            expected_actor_sha256=actor_sha256,
+            expected_reference_sha256=reference_sha256,
+            expected_supervisor_sha256=supervisor_sha256)
+        if not final_info['valid']:
+            raise RuntimeError('final checkpoint failed verification: '
+                               + '; '.join(final_info['errors'][:10]))
         complete = {
+            'schema_version': 1,
             'completed_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'run_id': run_id,
             'updates': cfg['updates'],
+            'total_groups': cfg['updates'],
+            'completed_groups': list(range(1, cfg['updates'] + 1)),
+            'resume_from': resume_source,
+            'resume_start_group': start,
+            'remaining_groups': cfg['updates'] - start + 1,
             'first_update': start,
             'last_update': cfg['updates'],
             'metrics_rows': metrics_written,
             'rollouts_rows': metrics_written,
+            'optimizer_steps': optimizer_steps,
             'config_sha256': config_sha256(cfg),
-            'source_sha256': context['sha256'],
-            'final_checkpoint': f'checkpoint_{cfg["updates"]}',
+            'source_sha256': source_sha256,
+            'data_hash': data_hash,
+            'actor_hash': actor_sha256,
+            'reference_hash': reference_sha256,
+            'supervisor_hash': supervisor_sha256,
+            'final_checkpoint': final_name,
+            'final_checkpoint_sha256': final_info['manifest_sha256'],
+            'final_adapter_sha256': final_info['adapter_sha256'],
         }
         complete_tmp = run / 'run_complete.json.tmp'
         complete_tmp.write_text(json.dumps(complete, ensure_ascii=False, indent=2), encoding='utf-8')
         os.replace(complete_tmp, run / 'run_complete.json')
+        return run
     except Exception as exc:
-        (run / 'failure.json').write_text(json.dumps({'type': type(exc).__name__, 'error': str(exc)}))
+        if run is not None:
+            (run / 'failure.json').write_text(json.dumps({'type': type(exc).__name__, 'error': str(exc)}))
         raise
-    return run
+    finally:
+        if admission is not None and admission.cleanup_root:
+            shutil.rmtree(admission.cleanup_root, ignore_errors=True)

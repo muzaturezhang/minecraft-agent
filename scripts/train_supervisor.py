@@ -191,7 +191,10 @@ def list_new_checkpoints(run_dir, seen):
     return found
 
 
-def validate_pause_state(run_dir, cfg):
+def validate_pause_state(run_dir, cfg, *, run_id=None, resume_update=None,
+                         expected_source_sha256=None, expected_config_sha256=None,
+                         expected_data_sha256=None, expected_actor_sha256=None,
+                         expected_reference_sha256=None, expected_supervisor_sha256=None):
     run_dir = Path(run_dir)
     errors, details = [], {}
     marker = run_dir / 'pause_state.json'
@@ -201,8 +204,10 @@ def validate_pause_state(run_dir, cfg):
         state = json.loads(marker.read_text(encoding='utf-8'))
     except (OSError, ValueError) as exc:
         return False, details, [f'pause_state.json invalid: {type(exc).__name__}: {exc}']
+    if not isinstance(state, dict):
+        return False, details, ['pause_state.json root must be an object']
     update, name = state.get('update'), state.get('checkpoint')
-    if not isinstance(update, int) or not isinstance(name, str):
+    if type(update) is not int or not isinstance(name, str) or not name:
         errors.append('pause_state.json missing integer update or checkpoint name')
     else:
         details.update(update=update, checkpoint=name)
@@ -210,7 +215,14 @@ def validate_pause_state(run_dir, cfg):
         if not directory.is_dir():
             errors.append(f'pause checkpoint missing: {name}')
         else:
-            info = verify_checkpoint(directory, cfg=cfg)
+            info = verify_checkpoint(
+                directory, cfg=cfg, expected_name=name, expected_update=update,
+                expected_run_id=run_id, expected_config_sha256=expected_config_sha256,
+                expected_source_sha256=expected_source_sha256,
+                expected_data_sha256=expected_data_sha256,
+                expected_actor_sha256=expected_actor_sha256,
+                expected_reference_sha256=expected_reference_sha256,
+                expected_supervisor_sha256=expected_supervisor_sha256)
             errors += info['errors']
             if info.get('update') != update:
                 errors.append('pause checkpoint update differs from pause_state.json')
@@ -220,29 +232,63 @@ def validate_pause_state(run_dir, cfg):
                 'adapter_sha256': info.get('adapter_sha256')}
         rows, row_errors = read_complete_jsonl(run_dir / 'metrics.jsonl')
         errors += row_errors
-        updates = {r.get('update') for r in rows if isinstance(r.get('update'), int)}
+        updates = {r.get('update') for r in rows if type(r.get('update')) is int}
+        start = (resume_update + 1) if isinstance(resume_update, int) else 1
         if not updates:
             errors.append('metrics log has no complete records before pause')
         else:
-            expected = set(range(min(updates), update + 1))
+            if min(updates) != start:
+                errors.append(f'metrics start at {min(updates)} but this attempt started at {start}')
+            expected = set(range(start, update + 1))
             if not expected.issubset(updates):
                 errors.append('metrics log misses groups before the pause update')
     details['errors'] = errors
     return not errors, details, errors
 
 
-def validate_completion(run_dir, target, cfg, updates_seen):
+_MISSING = object()
+
+
+def _strict_int(complete, name, errors):
+    value = complete.get(name, _MISSING)
+    if value is _MISSING:
+        errors.append(f'run_complete.json missing {name}')
+        return None
+    if type(value) is not int:
+        errors.append(f'run_complete.json {name} must be an integer')
+        return None
+    return value
+
+
+def validate_completion(run_dir, target, cfg, updates_seen, *, coverage=None,
+                        resume_update=None, run_id=None, supervisor_sha256=None,
+                        expected_source_sha256=None, expected_config_sha256=None,
+                        expected_data_sha256=None, expected_actor_sha256=None,
+                        expected_reference_sha256=None, expected_supervisor_sha256=None):
+    """A run only completes when the full plan and all artifact identities agree."""
     run_dir = Path(run_dir)
     errors, details = [], {}
     for required in ('config.json', 'run_context.json', 'run_complete.json',
                      'metrics.jsonl', 'rollouts.jsonl'):
         if not (run_dir / required).is_file():
             errors.append(f'missing {required}')
+    expected_groups = set(range(1, target + 1))
+    start = resume_update + 1 if isinstance(resume_update, int) else 1
+    details['resume_update'] = resume_update
+    details['expected_attempt_groups'] = [start, target]
+
     final = run_dir / f'checkpoint_{target}'
+    info = {}
     if not final.is_dir():
         errors.append(f'missing final checkpoint checkpoint_{target}')
     else:
-        info = verify_checkpoint(final, cfg=cfg)
+        info = verify_checkpoint(
+            final, cfg=cfg, expected_name=f'checkpoint_{target}', expected_update=target,
+            expected_run_id=run_id, expected_config_sha256=expected_config_sha256,
+            expected_source_sha256=expected_source_sha256,
+            expected_data_sha256=expected_data_sha256,
+            expected_actor_sha256=expected_actor_sha256,
+            expected_reference_sha256=expected_reference_sha256)
         errors += info['errors']
         if info.get('update') != target:
             errors.append('final checkpoint update differs from target')
@@ -250,47 +296,174 @@ def validate_completion(run_dir, target, cfg, updates_seen):
             'update': info.get('update'), 'valid': info['valid'],
             'manifest_sha256': info.get('manifest_sha256'),
             'adapter_sha256': info.get('adapter_sha256')}
-        if isinstance(info.get('config_sha256'), str):
-            details['config_sha256'] = info['config_sha256']
-        if isinstance(info.get('source_sha256'), str):
-            details['source_sha256'] = info['source_sha256']
-    complete = None
+
+    complete = _MISSING
     try:
         complete = json.loads((run_dir / 'run_complete.json').read_text(encoding='utf-8'))
     except (OSError, ValueError) as exc:
         errors.append(f'run_complete.json invalid: {type(exc).__name__}: {exc}')
+    if complete is not _MISSING and not isinstance(complete, dict):
+        errors.append('run_complete.json root must be a JSON object')
+        complete = _MISSING
     if isinstance(complete, dict):
-        if complete.get('updates') != target or complete.get('last_update') != target:
-            errors.append('run_complete.json does not declare the target update')
+        schema = complete.get('schema_version', _MISSING)
+        if schema is _MISSING or type(schema) is not int or schema != RUN_COMPLETE_SCHEMA_VERSION:
+            errors.append(f'run_complete.json schema_version must be {RUN_COMPLETE_SCHEMA_VERSION}')
+        for name in ('completed_at', 'run_id', 'final_checkpoint',
+                     'final_checkpoint_sha256', 'final_adapter_sha256',
+                     'config_sha256', 'data_hash', 'supervisor_hash'):
+            value = complete.get(name, _MISSING)
+            if value is _MISSING:
+                errors.append(f'run_complete.json missing {name}')
+            elif not isinstance(value, str) or not value:
+                errors.append(f'run_complete.json {name} must be a nonempty string')
+        if 'resume_from' not in complete:
+            errors.append('run_complete.json missing resume_from')
+        elif complete['resume_from'] is not None and not isinstance(complete['resume_from'], str):
+            errors.append('run_complete.json resume_from must be a string or null')
+        for name in ('actor_hash', 'reference_hash'):
+            if name not in complete:
+                errors.append(f'run_complete.json missing {name}')
+            elif complete[name] is not None and not isinstance(complete[name], str):
+                errors.append(f'run_complete.json {name} must be a string or null')
+        if not isinstance(complete.get('source_sha256'), dict):
+            errors.append('run_complete.json source_sha256 must be an object')
+        if _strict_int(complete, 'updates', errors) not in (None, target):
+            errors.append('run_complete.json updates differs from target')
+        total = _strict_int(complete, 'total_groups', errors)
+        if total not in (None, target):
+            errors.append('run_complete.json total_groups differs from the plan')
+        resume_start = _strict_int(complete, 'resume_start_group', errors)
+        if resume_start is not None:
+            if resume_start != start:
+                errors.append(f'run_complete.json resume_start_group {resume_start} != {start}')
+            if resume_start < 1 or resume_start > target:
+                errors.append('run_complete.json resume_start_group outside the plan')
+        remaining = _strict_int(complete, 'remaining_groups', errors)
+        if remaining is not None and remaining != target - start + 1:
+            errors.append('run_complete.json remaining_groups mismatch')
+        first_update = _strict_int(complete, 'first_update', errors)
+        if first_update is not None and first_update != start:
+            errors.append('run_complete.json first_update mismatch')
+        last_update = _strict_int(complete, 'last_update', errors)
+        if last_update is not None and last_update != target:
+            errors.append('run_complete.json last_update differs from target')
+        optimizer_steps = _strict_int(complete, 'optimizer_steps', errors)
+        if optimizer_steps is not None and optimizer_steps < 0:
+            errors.append('run_complete.json optimizer_steps must be nonnegative')
+        resume_from_value = complete.get('resume_from', _MISSING)
+        if resume_from_value is not _MISSING:
+            if resume_from_value is None and start != 1:
+                errors.append('run_complete.json claims no resume but starts after group 1')
+            if resume_from_value is not None and start == 1:
+                errors.append('run_complete.json claims a resume but starts at group 1')
+        groups = complete.get('completed_groups', _MISSING)
+        if groups is _MISSING:
+            errors.append('run_complete.json missing completed_groups')
+        elif not isinstance(groups, list) or any(type(v) is not int for v in groups):
+            errors.append('run_complete.json completed_groups must be an integer list')
+        elif len(groups) != target or set(groups) != expected_groups:
+            errors.append('run_complete.json completed_groups does not cover the full plan')
         if complete.get('final_checkpoint') != f'checkpoint_{target}':
             errors.append('run_complete.json final_checkpoint mismatch')
-        if complete.get('config_sha256') != config_sha256(cfg):
-            errors.append('run_complete.json config hash differs from supervisor config')
-        if details.get('source_sha256') and complete.get('source_sha256') != details['source_sha256']:
-            errors.append('run_complete.json source hash differs from final checkpoint')
+
+        final_source = info.get('source_sha256')
+        wanted_source = expected_source_sha256 if expected_source_sha256 is not None else final_source
+        if not isinstance(wanted_source, dict):
+            errors.append('expected source hash map unavailable')
+        else:
+            if isinstance(complete.get('source_sha256'), dict) and complete['source_sha256'] != wanted_source:
+                errors.append('run_complete.json source hash differs from running assets')
+            if isinstance(final_source, dict) and final_source != wanted_source:
+                errors.append('final checkpoint source hash differs from running assets')
+        wanted_config = expected_config_sha256 if expected_config_sha256 is not None else info.get('config_sha256')
+        if not isinstance(wanted_config, str):
+            errors.append('expected config hash unavailable')
+        else:
+            if complete.get('config_sha256') != wanted_config:
+                errors.append('run_complete.json config hash differs from running assets')
+            if info.get('config_sha256') != wanted_config:
+                errors.append('final checkpoint config hash differs from running assets')
+        wanted_data = expected_data_sha256 if expected_data_sha256 is not None else info.get('data_sha256')
+        if not isinstance(wanted_data, str):
+            errors.append('expected data hash unavailable')
+        else:
+            if complete.get('data_hash') != wanted_data:
+                errors.append('run_complete.json data hash differs from running assets')
+            if info.get('data_sha256') != wanted_data:
+                errors.append('final checkpoint data hash differs from running assets')
+        wanted_actor = expected_actor_sha256 if expected_actor_sha256 is not None else info.get('actor_sha256')
+        if complete.get('actor_hash') != wanted_actor or info.get('actor_sha256') != wanted_actor:
+            errors.append('actor hash differs from running assets or final checkpoint')
+        wanted_reference = (expected_reference_sha256 if expected_reference_sha256 is not None
+                            else info.get('reference_sha256'))
+        if complete.get('reference_hash') != wanted_reference or info.get('reference_sha256') != wanted_reference:
+            errors.append('reference hash differs from running assets or final checkpoint')
+        wanted_supervisor = (expected_supervisor_sha256 if expected_supervisor_sha256 is not None
+                             else supervisor_sha256 if supervisor_sha256 is not None
+                             else info.get('supervisor_sha256'))
+        if not isinstance(wanted_supervisor, str) or not wanted_supervisor:
+            errors.append('supervisor certification hash unavailable')
+        else:
+            if complete.get('supervisor_hash') != wanted_supervisor:
+                errors.append('run_complete.json supervisor hash mismatch')
+            if info.get('supervisor_sha256') != wanted_supervisor:
+                errors.append('final checkpoint supervisor hash mismatch')
+        if run_id is not None and complete.get('run_id') != run_id:
+            errors.append('run_complete.json run_id mismatch')
+        if info.get('run_id') is not None and complete.get('run_id') != info.get('run_id'):
+            errors.append('run_complete.json run_id differs from the final checkpoint')
+        if run_id is not None and info.get('run_id') != run_id:
+            errors.append('final checkpoint run_id mismatch')
+        if optimizer_steps is not None and info.get('optimizer_steps') != optimizer_steps:
+            errors.append('run_complete.json optimizer_steps differs from the final checkpoint')
+        if complete.get('final_checkpoint_sha256') != info.get('manifest_sha256'):
+            errors.append('run_complete.json final checkpoint hash mismatch')
+        if complete.get('final_adapter_sha256') != info.get('adapter_sha256'):
+            errors.append('run_complete.json final adapter hash mismatch')
+        details.update(total_groups=total, completed_groups=groups,
+                       run_id=complete.get('run_id'), resume_from=complete.get('resume_from'))
+
     metrics_rows, metric_errors = read_complete_jsonl(run_dir / 'metrics.jsonl')
     errors += metric_errors
-    updates = [r.get('update') for r in metrics_rows if isinstance(r.get('update'), int)]
+    updates = [r.get('update') for r in metrics_rows if type(r.get('update')) is int]
     if not updates:
         errors.append('metrics log has no complete records')
     else:
-        first, last = min(updates), max(updates)
-        if last != target:
-            errors.append(f'metrics last update {last} differs from target {target}')
-        if set(updates) != set(range(first, last + 1)):
-            errors.append('metrics updates are not contiguous')
-        details.update(metrics_first_update=first, metrics_rows=len(metrics_rows))
+        expected_updates = list(range(start, target + 1))
+        if len(updates) != len(expected_updates) or set(updates) != set(expected_updates):
+            errors.append(f'metrics updates must be exactly {start}..{target}')
+        if len(updates) != len(set(updates)):
+            errors.append('metrics contains duplicate updates')
+        details.update(metrics_first_update=min(updates), metrics_rows=len(metrics_rows))
     rollout_rows, rollout_errors = read_complete_jsonl(run_dir / 'rollouts.jsonl')
     errors += rollout_errors
-    rollout_last = max((r.get('update') for r in rollout_rows
-                        if isinstance(r.get('update'), int)), default=None)
-    if rollout_last != target:
-        errors.append(f'rollouts last update {rollout_last} differs from target {target}')
-    missing = sorted(set(range(1, target + 1)) - set(updates_seen))
-    if missing:
-        errors.append(f'supervisor did not observe updates {missing[:5]}')
+    rollout_updates = [r.get('update') for r in rollout_rows if type(r.get('update')) is int]
+    expected_updates = list(range(start, target + 1))
+    if len(rollout_updates) != len(expected_updates) or set(rollout_updates) != set(expected_updates):
+        errors.append(f'rollouts updates must be exactly {start}..{target}')
+    if isinstance(complete, dict):
+        if complete.get('metrics_rows') != len(metrics_rows):
+            errors.append('run_complete.json metrics_rows differs from metrics.jsonl')
+        if complete.get('rollouts_rows') != len(rollout_rows):
+            errors.append('run_complete.json rollouts_rows differs from rollouts.jsonl')
+    if coverage is not None:
+        covered = set(coverage)
+        if covered != expected_groups:
+            errors.append(f'verified coverage does not equal the plan: missing {sorted(expected_groups - covered)[:5]}')
+        details['verified_coverage'] = sorted(covered)
+    else:
+        missing = sorted(expected_groups - set(updates_seen))
+        if missing:
+            errors.append(f'supervisor did not observe updates {missing[:5]}')
     details['errors'] = errors
     return not errors, details, errors
+
+
+def supervisor_exit_code(state, recovery_rejected=False):
+    if recovery_rejected:
+        return 4
+    return 0 if state == 'COMPLETED' else 2 if state == 'PAUSED' else 3
 
 
 def classify_exit(*, code, pause_ok, complete_ok, failure_present, attempts_left, resume_available):
