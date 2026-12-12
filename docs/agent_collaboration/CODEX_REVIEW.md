@@ -103,3 +103,71 @@ A 相对基线 7 个转成功、4 个转失败。B 为 7 个转成功、3 个转
 ## Final Verdict
 
 **FAIL。** 数据与模型保护、P0 修复、正式 A/B 原始结果以及补丁归档均有独立核验。Supervisor 的真伪 Checkpoint 校验、状态机、解析和恢复链分析需要 Qoder 修复后重审。历史产物保持所记录的单次实验结论。本轮未启动训练、写入 Checkpoint、提交或合并分支。等待 Qoder 处理审查意见。
+
+
+## 第二轮独立复审（2026-12-12，Asia/Shanghai）
+
+审查分支 fix/supervisor-reliability-audit，审查 HEAD bd867a10b60c068f357b021e92820f55549eb8dc。用 73fe8d9 重现正式实验时的修复前行为，同时用 7bb1b83 验证最初的 tell() 异常。下面记录本轮结论，上方保留第一轮原文。
+
+**最终判定 FAIL。** 原有半行漏读、正常写入竞态和缺最终 Checkpoint 的误完结已通过对应复测。手动恢复仍绕过 Checkpoint 校验，有效手动续跑会误报 INCOMPLETE，非法终态收据仍可被判 COMPLETED。正式实验资产和已发布成绩独立复核通过。本轮未启动训练或生成模型轨迹，涉及 worker 启动的测试均拦截实际 Popen。
+
+### 原始缺陷与修复后复现
+
+| 缺陷 | 修复前实测 | 修复后实测 | 判定 |
+|---|---|---|---|
+| B1 指标半行，scripts/train_supervisor.py:83–129 | 7bb1b83 的文本迭代和 tell 抛 OSError。73fe8d9 用 CRLF 写 update 1，随后把含汉字的 update 2 截在 UTF-8 字符中间，用两轮读取补齐，最后只收到了 update 1。 | 同一份二进制输入先返回 1，补齐后准确返回 2 和原汉字。完整坏行只报一次，第三次读取无重复。缩短文件后读出新组并报告 metrics_truncated。 | **PASS** |
+| B2 发布竞态，src/rl/checkpointing.py:76–95 与 src/rl/training.py:175–186 | 扫描先看见空 checkpoint_10，产生暂停请求。补齐后同目录不再验证。 | 用实际 publisher 和 watcher 在 writer 写前、写完并发布前各扫描一次，候选均为空。重命名后观察到唯一且可验证的 checkpoint_10。漏写文件的 writer 失败后没有最终目录或残留 staging。本轮额外发现通用 publisher 仍可发布缺 manifest 的目录，见风险 R1。 | **原始竞态 PASS** |
+| B3 权重损坏及重新核验，src/rl/checkpointing.py:107–256 与 scripts/train_supervisor.py:566–613 | 文本替代 safetensors 与 adapter_config 后旧校验仍返回 valid=true。添加到候选后再移除权重，旧恢复选择器照常返回它。 | 新校验拒绝文本权重、错误 JSON 和缺文件。自动恢复候选在权重删掉后返回 None。手动 --resume 对已被同一校验器明确拒绝的新格式 Checkpoint 仍调用 Popen，见 F1。 | **FAIL** |
+| B4 终态，scripts/train_supervisor.py:209–281、624–679 | 假子进程 0 退出、只观察末组、无最终目录时是 COMPLETED。退出 1 加空 pause_state.json 时是 PAUSED。 | 对照分别变为 INCOMPLETE 和 FAILED。追加测试发现真实恢复起点被遗漏，以及数组或来源不一致的 run_complete.json 仍可报 COMPLETED，见 F2、F3。 | **原始输入 PASS，终态整体 FAIL** |
+| B5 暂停顺序，src/rl/training.py:95–109、323–330 | 提取冻结版组循环的暂停分支，以桩函数在 update 50 执行。先写暂停 Checkpoint，随后返回，周期验证和阈值所在语句位于返回路径之后。 | 同一组号使用现有 group_epilogue，事件顺序为 validation/best、threshold、pause。阈值桩抛异常时未调用暂停桩。最后一组不接受暂停的测试通过。 | **PASS** |
+| B6 回滚分析，scripts/analyze_experiment.py:30–97 | 旧组 3 loss=1000，新组 3 loss=3。冻版先到先留，均值 251.75。无信号均值为 0，旧评估缺 token 字段汇总为 0。 | 同样输入复算为 2.5，superseded_rows=1，无信号和缺 token 均为 null。已存在的 --out 默认拒绝覆盖。恢复 attempt 零条日志时，仍会把已回滚组算作有效组，见 F5。 | **原始输入 PASS，恢复链仍需补齐** |
+| B7 报告与实际配置 | 保存的 Rev1 写 weight_decay=0.01，并把 117→116 归因于 BF16 kernel。 | Rev2 更正为 0.0，撤回单因果归因，注明执行成功率下降。两臂有效配置、运行上下文、checkpoint_100 保存的配置和 AdamW param_groups 均独立读得 0.0。 | **PASS** |
+| B8 复现参数和 best 口径 | 第一轮复现示例漏 --name 和 A/B --adapter，旧决策记录把验证写成不选 Checkpoint。 | 核对 argparse 和实验登记，现已包含必要参数，并区分验证所选 best 副本和最终 checkpoint_100 评估。命令示例可再整理为能直接粘贴到本机 PowerShell 的语法。 | **PASS** |
+
+### 阻塞项与验收标准
+
+**F1 / Blocker。手动恢复未接入统一完整性校验。** scripts/train_supervisor.py:592–613、683–688 直接将用户给定 --resume 放进 worker argv。src/rl/training.py:130–142 的直接入口验证 config 与源码/数据哈希，随后交给 Policy，未验 manifest 及权重绑定。src/rl/core.py:126–142 在显式且不同于配置 Actor 的路径将预期权重哈希置空。
+
+复现是在临时目录使用正式 A 的 checkpoint_10 的 224 个 AdamW 状态，设置当前源码清单并保留有效配置，复制 Adapter，写入新格式 manifest。然后仅在临时目录换成可读的 sft_warmup 权重。verify_checkpoint 返回 valid=false，报 adapter_model.safetensors sha256 differs from manifest。拦截 subprocess.Popen 后调用 Supervisor.spawn_child(resume_dir=该目录)，观察到 Popen 已收到 --resume。独立调用实际 adapter_identities，Actor 的 expected_adapter_sha256 为 None，Actor 和 Reference 的实际内容哈希相同。无 manifest 版本也被转发。本轮没有实际启动 Python worker 或模型。缺文件最终会触发路径读取错误，仍缺少启动前统一拒绝。
+
+验收需在 Supervisor 手动入口、自动入口和 worker 的直接 --resume 入口公用同一校验路径，拒绝缺文件、缺 manifest、权重替换和配对不匹配。受信旧格式若需支持，应设独立显式用法并要求已有外部配对摘要。已拒绝的输入不得触及 Popen 或 Policy 初始化。补上真实 argv 的假进程测试。
+
+**F2 / Major。正常手动续跑可能永远无法完成。** scripts/train_supervisor.py:264–267 要求当前 Supervisor 曾观察到从 1 到 target 的全部组，:392 初始为空，:688 传入旧 Checkpoint 时未建立此前已提交范围。src/rl/training.py 的恢复起点是 checkpoint.update+1。
+
+复现是从 update 2 恢复，临时目录含有效 checkpoint_4、完整的 update 3、4 两份日志和合法 run_complete.json，给实际 check_exit 一个退出码为 0 的假子进程与已观察集合 {3,4}。结果是 INCOMPLETE。仅将集合换成 {1,2,3,4} 即为 COMPLETED。验收应只从已验证的父运行和 Checkpoint 推导覆盖前缀，再校验 3、4 的有序连续日志；还应拒绝身份不明的父级及缺组。自动恢复覆盖也应排除被回滚的旧尾段。
+
+**F3 / Major。终态收据校验存在绕过。** scripts/train_supervisor.py:230–245 只在 source_sha256 为 str 时保留该字段，但实际 Checkpoint 与 src/rl/training.py:341 保存的 source_sha256 是字典。另外 run_complete.json 能被解析为非对象时，没有进入字段校验，也不记错误。
+
+复现使用上一个有效终态目录，补足观测范围 {1,2,3,4}，退出码 0。将 run_complete.json 的 source_sha256 换成不一致的字典，仍是 COMPLETED。再将整个 run_complete.json 写成数组 []，仍是 COMPLETED。验收需要拒绝任何非对象、缺字段、错误组号或与有效 Checkpoint 不一致的配置、来源。对实际生产字典格式和存在但无效的 marker 加端到端状态机断言。
+
+**F4 / Minor。只含未跟踪文件的 dirty 状态受用户 Git 配置影响。** scripts/train_supervisor.py:294–331 用 git status --porcelain，未明确传 --untracked-files=all，仅在 status 非空时获取未跟踪清单。
+
+实际在临时 Git 仓库测试 clean、纯未跟踪、跟踪及未跟踪混合三类，均正确，且读取 Supervisor 构造阶段落盘的哈希可逐字节独立复算。再仅保留 new.txt 并设 status.showUntrackedFiles=no，记录 git_dirty=false、清单为空。git status --porcelain --untracked-files=all 显示该文件。验收须固定 untracked 策略并验证该用例。归档补丁应记录 git diff 的返回状态。历史正式运行仅有 dirty 标记，无法追补当时 Supervisor 文件 SHA256。
+
+**F5 / Major。分析尚未以真实恢复父级为依据。** scripts/analyze_experiment.py:30–49 只用首次非递增 update 识别回滚，未读取 resume_from 及 checkpoint 组号。
+
+复现是旧运行有 1、2、3，新目录 run_context.json 指向 checkpoint_2，但没有记录完整组。analysis 仍返回 1、2、3，组 3 未被标为回滚计算。验收应以已验证的父 checkpoint 决定生效范围，即使后继 attempt 没有生成下一条指标，也把旧组 3 从该续跑链的有效统计剔除并单独记录成本。当前两臂各一个 attempt，官方数字不受这个用例影响。
+
+### 新增测试与回归
+
+- 按隔离 Python 执行 PYTHONUTF8=1 的 python -m unittest discover -s tests -v，**145/145 PASS，23.992 秒**。Git diff 证明原 114 项源码未被修改，新增 31 项全部在 tests/test_supervisor_reliability.py。新增测试实际执行了指标半行和多字节、staging 发布、损坏及缺失文件、退出分类、Epilogue 回调、分析和身份记录。
+- 测试断言覆盖的是正常的 helper 路径。Checkpoint 样本为简化 Adapter 与优化器 payload，终态样本的 source_sha256 用字符串而生产用字典。退出分类多用纯函数与从 1 开始的完整日志。缺少手动恢复调用链、有效的手动续跑至目标、生产形状的错误 marker、Git 隐藏未跟踪和零记录的后继运行。本轮的额外临时复现覆盖这些差异。
+- Mineflayer 的 npm.cmd test 通过。独立运行 scripts/audit_isolated_pools.py 与 scripts/audit_success_semantics.py，1,400 条冻结路线通过。Recovery 与 Curriculum 错误前缀各 1,375 条、Bridge 2,712 条均通过，全调用与成功调用口径的保留组合命中均为 0。原 P0-1、P0-2、P0-3 对应测试均通过。本轮没有新 GPU 训练证据。F1 是监督恢复入口新增协议未封口，配置起点的 P0-1 路径仍通过回归。
+- 基线、A、B 已存预测共 450 条用当前规则逐步回放，任务成功、奖励、执行信息和动作历史均无偏差。成功数仍为 116/119/120，执行成功为 733/1,044、687/1,038、700/1,035。recheck_evaluations.py 以临时路径运行退出 0，分析脚本也从正式训练指标重算出 100/100 组、97/94 次 optimizer step 和 90,857/89,883 token。
+
+### Git 与正式实验资产完整性
+
+- 审查开始时工作区干净。73fe8d9 冻结实验原运行版本，后续提交为 9363800、d7b320c、f831164、8c80bf8、bd867a1。P0-1 e807104、P0-2 87a03b2、P0-3 d3b3f6b 均是祖先。远端 main 为 5f3f195，分支相对它为远端独有 0、本地独有 11。scripts、src 与 tests 范围的 git diff --check 通过。提交范围全检曾报旧版审查记录末行换行；本轮只写同一审查文件。
+- 从 Git blob 独立计算 73fe8d9 的 Supervisor 和分析器摘要为 d3a080528d8a9314f4e9e7862af1be4849336120248f88305ecae85775d4a9ca 与 747a3833a452fa378efc06418ac28d712420227935e38fd5bb65ffaffeb747ac，和原实验 ZIP 中的文件逐字节相同。原正式 run_context 仍为 commit 7bb1b83、git_dirty=true。
+- 原正式 ZIP 实算 SHA256 为 223cdee9b5174097db9f83028a714de526e4cbf28a0f5ca673ccd6e34abc34b0，220 项 CRC 正常。12 个清单资产哈希和训练前收据的 16 个受保护文件全部匹配。将该 ZIP 中正式训练、监督和评估资料的 173 个成员逐字节比对本地，差异为 0。原报告 Rev1 副本与原包内文档逐字节相同。修复证据 ZIP CRC 与其成员 SHA256 清单通过。
+- 正式 A、B 的 checkpoint_100 Adapter 仍为 18949034f80e42cd316ea51cbe33f571c01a212cc226adfda3d63f038531f643、a0312030f446ad9f19991a3f35e96b73c337596e146c4886781c853af340b023。两个 training_state.pt 可只读加载，实算摘要为 213376a7a2eb4a0cb85f259731dcee0969b63544460f8d8e23c0e6f952fdc466、68c4619334c8801ae8aa739133f9c0cbaf1d5042c22575db9da0aec55f6c023f。原包不含训练状态文件及其旧摘要，所以这些新算摘要只能作为现状收据。两个历史 Checkpoint 保留原格式。
+- 两个基座适配器、两份池、冻结 Test 250 的实际摘要均核对通过。历史确定性回放所需的冻结输入也未变化。
+
+### 剩余风险与交接
+
+- R1，src/rl/checkpointing.py:76–95。正常训练 writer 会写 manifest，同卷更名可防正常写入竞态。通用 publish_checkpoint 只检查三个必需文件是否存在。以只生成三文件的假 writer 实测，仍发布最终目录，随后 verifier 报缺 manifest。应把 manifest 成功校验纳入提交条件。目录更名未验证掉电后持久性。
+- R2，src/rl/checkpointing.py:193–196。AdamW 在第一次更新前可合法为空。用正式 A 的配置及快照结构，在临时副本模拟 checkpoint_10 的 zero_signal=10 与空 optimizer.state，验证器拒绝。A 的 stop 阈值是 20，10 组无信号本应继续至阈值或另有授权的暂停。应依据显式优化器步计数区分零步和丢失状态。
+- R3，尚无跨进程 GPU/run 独占锁和 Windows 实机重启附着、磁盘不足、掉电或 24 小时测试。当前判定只针对能用重复输入验证的代码、日志和资产。未知退出的默认自动恢复配置仍需与故障策略同时审查。
+- R4，Rev2 对历史 117→116 的因果勘误正确，但本地仓库 results/rl_78_validation.json 确实可读取历史逐任务轨迹。可在以后的报告中引用该文件，注明第一轮独立对比为 3 个转失败、2 个转成功。轨迹本身无法确认硬件因果。另，新增只读复算工具 scripts/recheck_evaluations.py:147 允许 --out 直接覆盖文件，本轮输出限制在临时目录。
+
+**FAIL。** 优先修复 F1 至 F3，并将 F4、F5 加入同轮回归。保留正式资产及冻结提交，修复后以新旧同输入和假 worker 重审。仅追加此审查报告，未修改 Qoder 修复代码、提交、推送或训练。
