@@ -10,12 +10,14 @@ import copy
 import json
 import os
 import random
+import shutil
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .core import (ROOT, advantages, create_run, curriculum_pool, load_config,
-                   require_remote, run_context, stratified_subset, training_scene)
+from .core import (ROOT, adapter_identities, advantages, create_run, curriculum_pool,
+                   load_config, require_remote, run_context, stratified_subset, training_scene)
 from .environment import ToolEnvironment, load_scenarios, messages
 from .recovery import RecoveryPool, restore
 from .curriculum import AdaptiveCurriculum
@@ -23,7 +25,9 @@ from .stepwise import branch_group, credit
 from .batching import length_batches, objective_items
 from .isolation import rollout_exposure
 from .pool_artifacts import isolation_for
-from .checkpointing import build_manifest, config_sha256, publish_checkpoint, write_manifest
+from .checkpointing import (ResumeRejected, admit_resume, build_manifest, config_sha256,
+                            data_sha256, publish_checkpoint, run_artifact_hashes,
+                            verify_checkpoint, write_manifest)
 
 
 def rollout(policy, scene, catalog, cfg, instruction, greedy=False, ablation='none', recovery_record=None):
@@ -114,6 +118,43 @@ def train(cfg, resume=None, config_path=None):
         raise ValueError('Run remote preflight and use its resolved_config.json to pin model weights')
     import torch
     from .policy import Policy
+
+    resume_source = str(resume) if resume else None
+    env_run_id = os.environ.get('MC_RUN_ID')
+    supervisor_sha256 = os.environ.get('MC_SUPERVISOR_SHA256')
+    context = run_context(cfg)
+    source_sha256 = context['sha256']
+    identities = adapter_identities(cfg)
+    actor_sha256 = (identities.get('actor') or {}).get('adapter_sha256')
+    reference_sha256 = (identities.get('reference') or {}).get('adapter_sha256')
+    data_hash = data_sha256(cfg, source_sha256)
+    run_id = env_run_id
+    admission = None
+    saved = None
+    if resume:
+        admission = admit_resume(
+            resume, cfg=cfg, expected_run_id=env_run_id,
+            expected_config_sha256=config_sha256(cfg),
+            expected_source_sha256=source_sha256,
+            expected_data_sha256=data_hash,
+            expected_actor_sha256=actor_sha256,
+            expected_reference_sha256=reference_sha256,
+            expected_supervisor_sha256=supervisor_sha256,
+            create_snapshot=True)
+        admission.require()
+        saved = admission.state
+        run_id = admission.run_id
+        actor_sha256 = admission.manifest.get('actor_sha256')
+        reference_sha256 = admission.manifest.get('reference_sha256')
+        data_hash = admission.manifest.get('data_sha256')
+        resume = admission.snapshot_dir
+    if not run_id:
+        run_id = uuid.uuid4().hex
+    context['run_id'] = run_id
+    context['supervisor_sha256'] = supervisor_sha256
+    context['actor_sha256'] = actor_sha256
+    context['reference_sha256'] = reference_sha256
+    context['data_sha256'] = data_hash
     rng = random.Random(cfg['seed'])
     random.seed(cfg['seed'])
     torch.manual_seed(cfg['seed'])
@@ -126,19 +167,32 @@ def train(cfg, resume=None, config_path=None):
     isolation = isolation_for(cfg)
     recovery = RecoveryPool(ROOT / cfg['recovery_pool_path'], scenes, catalog, cfg, isolation) if cfg.get('recovery_pool_path') else None
     start, best_success, zero_signal, no_success = 1, -1.0, 0, 0
-    saved = None
-    if resume:
-        saved = torch.load(Path(resume) / 'training_state.pt', map_location='cpu', weights_only=True)
-        if saved['config'] != cfg:
-            raise ValueError('Resume configuration differs from the saved run')
-        if saved['source_sha256'] != run_context(cfg)['sha256']:
-            raise ValueError('Resume source/data hashes differ from the saved run')
+    optimizer_steps = 0
+    if saved:
         start, best_success = saved['update'] + 1, saved['best_success']
+        optimizer_steps = saved['optimizer_steps']
         rng.setstate(saved['python_rng'])
         zero_signal, no_success = saved['zero_signal'], saved['no_success']
     adaptive = AdaptiveCurriculum(scenes, catalog, cfg, saved.get('adaptive_curriculum') if saved else None,
                                   isolation=isolation) if cfg.get('adaptive_curriculum_path') else None
     policy = Policy(cfg, adapter=resume)
+    if resume:
+        verified = verify_checkpoint(
+            resume, cfg=cfg, expected_name=admission.manifest['name'],
+            expected_update=admission.info.get('update'), expected_run_id=run_id,
+            expected_config_sha256=config_sha256(cfg),
+            expected_source_sha256=source_sha256, expected_data_sha256=data_hash,
+            expected_actor_sha256=actor_sha256,
+            expected_reference_sha256=reference_sha256,
+            expected_supervisor_sha256=supervisor_sha256)
+        if not verified['valid']:
+            raise ResumeRejected('checkpoint changed before model load',
+                                 verified['errors'], verified)
+        loaded_actor = (policy.adapters.get('actor') or {}).get('adapter_sha256')
+        if loaded_actor != verified['adapter_sha256']:
+            raise ResumeRejected(
+                'loaded adapter differs from verified snapshot',
+                [f'loaded={loaded_actor}', f'verified={verified["adapter_sha256"]}'], verified)
     if start > cfg['updates']:
         raise ValueError('The checkpoint already reached the configured update count')
     optimizer = torch.optim.AdamW([p for p in policy.model.parameters() if p.requires_grad],
@@ -148,82 +202,93 @@ def train(cfg, resume=None, config_path=None):
         torch.set_rng_state(saved['torch_rng'])
         torch.cuda.set_rng_state_all(saved['cuda_rng'])
     seen_scenes = set(saved.get('seen_scene_ids', [])) if saved else set()
-    run = create_run(cfg)
-    context = run_context(cfg)
-    context['model'] = policy.info()
-    context['execution'] = {'score_batch_size': int(os.environ.get('MC_SCORE_BATCH_SIZE','1')),
-                            'gradient_batch_size': int(os.environ.get('MC_GRAD_BATCH_SIZE','1'))}
-    context['training_scenario_ids'] = [s['task_id'] for s in scenes]
-    context['validation_scenario_ids'] = [s['task_id'] for s in valid]
-    if adaptive:
-        context['training_scenario_ids'] = sorted(adaptive.scenes)
-        context['adaptive_curriculum'] = {'original_scenes': len(scenes), 'eligible_scenes': len(adaptive.scenes),
-                                          'group_mix': {'hard': .5, 'bridge': .3, 'uniform': .2}}
-    context['resume_from'] = str(resume) if resume else None
-    if recovery:
-        context['recovery_scene_ids'] = sorted(recovery.selected)
-    if cfg.get('actor_adapter'):
-        from .core import digest
-        context['actor_adapter'] = cfg['actor_adapter']
-        context['actor_adapter_sha256'] = {p.name: digest(p) for p in sorted(Path(cfg['actor_adapter']).glob('adapter*'))}
-    if config_path:
-        from .core import digest
-        context['config_source_sha256'] = digest(config_path)
-    (run / 'run_context.json').write_text(json.dumps(context, ensure_ascii=False, indent=2))
-    (run / 'config.json').write_text(json.dumps(cfg, indent=2))
-
-    def checkpoint(name, update):
-        def write(directory):
-            policy.save(directory)
-            torch.save({'optimizer': optimizer.state_dict(), 'update': update,
-                        'best_success': best_success, 'config': cfg, 'python_rng': rng.getstate(),
-                        'torch_rng': torch.get_rng_state(), 'cuda_rng': torch.cuda.get_rng_state_all(),
-                        'zero_signal': zero_signal, 'no_success': no_success,
-                        'seen_scene_ids': sorted(seen_scenes),
-                        'adaptive_curriculum': adaptive.snapshot() if adaptive else None,
-                        'source_sha256': context['sha256']}, directory / 'training_state.pt')
-            write_manifest(directory, build_manifest(directory, name, update, cfg, context['sha256']))
-        publish_checkpoint(run, name, write)
-
-    def run_validation(update):
-        nonlocal best_success
-        # Isolate validation RNG from subsequent training samples/generation.
-        cuda_rng, cpu_rng = torch.cuda.get_rng_state_all(), torch.get_rng_state()
-        summary, records = evaluate(policy, valid, catalog, cfg)
-        torch.cuda.set_rng_state_all(cuda_rng)
-        torch.set_rng_state(cpu_rng)
-        (run / f'validation_{update}.json').write_text(json.dumps(
-            {'metrics': summary, 'episodes': records}, ensure_ascii=False, indent=2))
-        if summary['success_rate'] > best_success:
-            best_success = summary['success_rate']
-            checkpoint(f'best_{update}', update)
-
-    def check_stop_thresholds():
-        if zero_signal >= cfg['abort_after_zero_signal_groups']:
-            raise RuntimeError('Repeated identical group returns: no learning signal. '
-                               'Inspect rollouts before increasing the training budget.')
-        if no_success >= cfg.get('abort_after_no_success_groups', 40):
-            raise RuntimeError('No completed task in recent groups. Inspect formatting/rewards '
-                               'and consider a smaller curriculum or separate SFT warm start.')
-
-    def request_pause(update):
-        checkpoint(f'checkpoint_pause_{update}', update)
-        try:
-            request = json.loads(Path(pause_file).read_text())
-        except (OSError, ValueError):
-            request = {'reason': 'unreadable pause request'}
-        target = run / 'pause_state.json'
-        target.with_name(target.name + '.tmp').write_text(json.dumps(
-            {'update': update, 'checkpoint': f'checkpoint_pause_{update}', 'request': request},
-            ensure_ascii=False, indent=2), encoding='utf-8')
-        os.replace(target.with_name(target.name + '.tmp'), target)
-        print(json.dumps({'event': 'paused_at_group_boundary', 'update': update}), flush=True)
-
-    metrics_written = 0
-
-    print(f'RUN_DIR={run}', flush=True)
-    pause_file = os.environ.get('MC_PAUSE_FILE')
+    run = None
     try:
+        run = create_run(cfg)
+        context['model'] = policy.info()
+        context['execution'] = {'score_batch_size': int(os.environ.get('MC_SCORE_BATCH_SIZE','1')),
+                                'gradient_batch_size': int(os.environ.get('MC_GRAD_BATCH_SIZE','1'))}
+        context['training_scenario_ids'] = [s['task_id'] for s in scenes]
+        context['validation_scenario_ids'] = [s['task_id'] for s in valid]
+        if adaptive:
+            context['training_scenario_ids'] = sorted(adaptive.scenes)
+            context['adaptive_curriculum'] = {'original_scenes': len(scenes), 'eligible_scenes': len(adaptive.scenes),
+                                              'group_mix': {'hard': .5, 'bridge': .3, 'uniform': .2}}
+        context['resume_from'] = resume_source
+        context['resume_snapshot'] = resume if resume_source else None
+        if recovery:
+            context['recovery_scene_ids'] = sorted(recovery.selected)
+        if cfg.get('actor_adapter'):
+            from .core import digest
+            context['actor_adapter'] = cfg['actor_adapter']
+            context['actor_adapter_sha256'] = {p.name: digest(p) for p in sorted(Path(cfg['actor_adapter']).glob('adapter*'))}
+        if config_path:
+            from .core import digest
+            context['config_source_sha256'] = digest(config_path)
+        (run / 'run_context.json').write_text(json.dumps(context, ensure_ascii=False, indent=2))
+        (run / 'config.json').write_text(json.dumps(cfg, indent=2))
+
+        def checkpoint(name, update):
+            def write(directory):
+                policy.save(directory)
+                torch.save({'optimizer': optimizer.state_dict(), 'update': update,
+                            'best_success': best_success, 'config': cfg, 'python_rng': rng.getstate(),
+                            'torch_rng': torch.get_rng_state(), 'cuda_rng': torch.cuda.get_rng_state_all(),
+                            'zero_signal': zero_signal, 'no_success': no_success,
+                            'seen_scene_ids': sorted(seen_scenes),
+                            'adaptive_curriculum': adaptive.snapshot() if adaptive else None,
+                            'scheduler': None, 'run_id': run_id,
+                            'optimizer_steps': optimizer_steps,
+                            'actor_sha256': actor_sha256,
+                            'reference_sha256': reference_sha256,
+                            'data_sha256': data_hash,
+                            'supervisor_sha256': supervisor_sha256,
+                            'source_sha256': source_sha256}, directory / 'training_state.pt')
+                write_manifest(directory, build_manifest(
+                    directory, name, update, cfg, source_sha256, run_id=run_id,
+                    actor_sha256=actor_sha256, reference_sha256=reference_sha256,
+                    data_sha256=data_hash, supervisor_sha256=supervisor_sha256,
+                    optimizer_steps=optimizer_steps))
+            publish_checkpoint(run, name, write)
+
+        def run_validation(update):
+            nonlocal best_success
+            # Isolate validation RNG from subsequent training samples/generation.
+            cuda_rng, cpu_rng = torch.cuda.get_rng_state_all(), torch.get_rng_state()
+            summary, records = evaluate(policy, valid, catalog, cfg)
+            torch.cuda.set_rng_state_all(cuda_rng)
+            torch.set_rng_state(cpu_rng)
+            (run / f'validation_{update}.json').write_text(json.dumps(
+                {'metrics': summary, 'episodes': records}, ensure_ascii=False, indent=2))
+            if summary['success_rate'] > best_success:
+                best_success = summary['success_rate']
+                checkpoint(f'best_{update}', update)
+
+        def check_stop_thresholds():
+            if zero_signal >= cfg['abort_after_zero_signal_groups']:
+                raise RuntimeError('Repeated identical group returns: no learning signal. '
+                                   'Inspect rollouts before increasing the training budget.')
+            if no_success >= cfg.get('abort_after_no_success_groups', 40):
+                raise RuntimeError('No completed task in recent groups. Inspect formatting/rewards '
+                                   'and consider a smaller curriculum or separate SFT warm start.')
+
+        def request_pause(update):
+            checkpoint(f'checkpoint_pause_{update}', update)
+            try:
+                request = json.loads(Path(pause_file).read_text())
+            except (OSError, ValueError):
+                request = {'reason': 'unreadable pause request'}
+            target = run / 'pause_state.json'
+            target.with_name(target.name + '.tmp').write_text(json.dumps(
+                {'update': update, 'checkpoint': f'checkpoint_pause_{update}', 'request': request},
+                ensure_ascii=False, indent=2), encoding='utf-8')
+            os.replace(target.with_name(target.name + '.tmp'), target)
+            print(json.dumps({'event': 'paused_at_group_boundary', 'update': update}), flush=True)
+
+        metrics_written = 0
+
+        print(f'RUN_DIR={run}', flush=True)
+        pause_file = os.environ.get('MC_PAUSE_FILE')
         for update in range(start, cfg['updates'] + 1):
             tick = time.monotonic()
             scene, curriculum_record, curriculum_info = adaptive.choose(update, rng) if adaptive else (training_scene(scenes, update, cfg, rng), None, None)
@@ -271,6 +336,7 @@ def train(cfg, resume=None, config_path=None):
                 grad_norm = float(torch.nn.utils.clip_grad_norm_(parameters, cfg['max_grad_norm'],
                                                                 error_if_nonfinite=True))
                 optimizer.step()
+                optimizer_steps += 1
             infos = [i for e in group for i in e['infos']]
             metrics = {'update': update, 'task_id': scene['task_id'],
                        'recovery_start': recovery_record is not None,

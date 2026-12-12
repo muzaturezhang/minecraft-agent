@@ -33,8 +33,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 
-from rl.checkpointing import (CHECKPOINT_NAME, config_sha256, sha256_file,
-                              verify_checkpoint, verify_unchanged)
+from rl.checkpointing import (CHECKPOINT_NAME, admit_resume, config_sha256,
+                              run_artifact_hashes, sha256_file, verify_checkpoint,
+                              verify_unchanged)
+from rl.core import run_context
 
 PROTECTED = [
     'models/rl_78/adapter_model.safetensors',
@@ -57,6 +59,29 @@ METRIC_FIELDS = ['update', 'task_id', 'difficulty', 'loss', 'gradient_norm', 'si
                  'mean_steps', 'seconds', 'rollout_seconds', 'scoring_seconds',
                  'backward_seconds', 'peak_cuda_bytes', 'generated_tokens',
                  'recovery_start', 'branch_episodes', 'mean_sampled_log_ratio']
+
+STATE_TRANSITIONS = {
+    'IDLE': {'READY'},
+    'READY': {'RUNNING', 'CHECKPOINT_VERIFYING', 'FAILED'},
+    'RUNNING': {'WARNING', 'PAUSE_REQUESTED', 'CHECKPOINT_VERIFYING', 'PAUSED',
+                'COMPLETED', 'INCOMPLETE', 'FAILED'},
+    'WARNING': {'RUNNING', 'PAUSE_REQUESTED', 'CHECKPOINT_VERIFYING',
+                'COMPLETED', 'INCOMPLETE', 'FAILED'},
+    'PAUSE_REQUESTED': {'PAUSED', 'RUNNING', 'WARNING', 'CHECKPOINT_VERIFYING',
+                        'COMPLETED', 'INCOMPLETE', 'FAILED'},
+    'PAUSED': {'RUNNING', 'CHECKPOINT_VERIFYING', 'FAILED'},
+    'CHECKPOINT_VERIFYING': {'RECOVERY_READY', 'FAILED'},
+    'RECOVERY_READY': {'AWAITING_USER_AUTHORIZATION', 'RUNNING', 'FAILED'},
+    'AWAITING_USER_AUTHORIZATION': {'RUNNING', 'FAILED'},
+    'COMPLETED': set(),
+    'INCOMPLETE': set(),
+    'FAILED': set(),
+}
+RUN_COMPLETE_SCHEMA_VERSION = 1
+
+
+class StateTransitionError(RuntimeError):
+    pass
 
 
 def now():
@@ -383,7 +408,7 @@ class Supervisor:
                 self.protected_before[path] = sha256(candidate)
             else:
                 self.protected_missing.append(path)
-        self.state = 'STARTING'
+        self.state = 'IDLE'
         self.attempt = 0
         self.child = None
         self.run_dir = None
@@ -404,6 +429,54 @@ class Supervisor:
         self.samples_for_temp = []
         self.final_status = None
         self.exit_code = None
+        self.run_id = None
+        self.attempts = []
+        self.historical_prefix = 0
+        self.recovery_rejected = False
+        self.manual_authorization = False
+        self.expected_context_error = None
+        self.expected_source_sha256 = None
+        self.expected_config_sha256 = None
+        self.expected_data_sha256 = None
+        self.expected_actor_sha256 = None
+        self.expected_reference_sha256 = None
+        try:
+            context = run_context(self.cfg)
+            self.expected_source_sha256 = context['sha256']
+            self.expected_config_sha256 = config_sha256(self.cfg)
+            hashes = run_artifact_hashes(self.cfg, self.expected_source_sha256)
+            self.expected_data_sha256 = hashes['data_sha256']
+            self.expected_actor_sha256 = hashes['actor_sha256']
+            self.expected_reference_sha256 = hashes['reference_sha256']
+        except Exception as exc:  # noqa: BLE001 - fail closed before spawning
+            self.expected_context_error = f'{type(exc).__name__}: {exc}'
+        self.set_state('READY', 'supervisor initialized',
+                       git_dirty=self.identity.get('git_dirty'))
+        if self.expected_context_error:
+            self.emit('run_context_invalid', error=self.expected_context_error)
+
+    def set_state(self, target, reason, **fields):
+        if target == self.state:
+            return
+        if target not in STATE_TRANSITIONS.get(self.state, set()):
+            raise StateTransitionError(f'{self.state} -> {target} is not allowed')
+        if self.state == 'PAUSED' and target == 'RUNNING' and not fields.get('manual_authorization'):
+            raise StateTransitionError('PAUSED requires explicit user authorization before RUNNING')
+        previous = self.state
+        self.state = target
+        self.emit('state_transition', from_state=previous, to_state=target,
+                  reason=reason, **fields)
+
+    def effective_coverage(self):
+        coverage = set(range(1, self.historical_prefix + 1)) if self.historical_prefix else set()
+        for record in self.attempts:
+            resume_update = record.get('resume_update')
+            if isinstance(resume_update, int):
+                # A resume explicitly discards everything after the parent update.
+                coverage = {u for u in coverage if u <= resume_update}
+                coverage |= set(range(1, resume_update + 1))
+            coverage |= set(record.get('observed') or ())
+        return coverage
 
     def emit(self, event, **fields):
         record = {'time': now(), 'event': event, **fields}
@@ -515,11 +588,21 @@ class Supervisor:
                   mean_reward=row.get('mean_reward'), loss=row.get('loss'),
                   gradient_norm=row.get('gradient_norm'), seconds=row.get('seconds'))
 
+    def checkpoint_expectations(self):
+        return {'cfg': self.cfg,
+                'expected_run_id': self.run_id,
+                'expected_config_sha256': self.expected_config_sha256,
+                'expected_source_sha256': self.expected_source_sha256,
+                'expected_data_sha256': self.expected_data_sha256,
+                'expected_actor_sha256': self.expected_actor_sha256,
+                'expected_reference_sha256': self.expected_reference_sha256,
+                'expected_supervisor_sha256': self.identity.get('supervisor_sha256')}
+
     def scan_checkpoints(self):
         if not self.run_dir:
             return
         for directory in list_new_checkpoints(self.run_dir, self.checkpoints_seen):
-            info = verify_checkpoint(directory, cfg=self.cfg)
+            info = verify_checkpoint(directory, **self.checkpoint_expectations())
             info['attempt'] = self.attempt
             self.checkpoint_log.write(json.dumps(info, ensure_ascii=False) + '\n')
             self.checkpoint_log.flush()
@@ -544,7 +627,11 @@ class Supervisor:
             return
         request.write_text(json.dumps({'requested_at': now(), 'reason': reason,
                                        'id': uuid.uuid4().hex}, ensure_ascii=False))
-        self.state = 'PAUSE_REQUESTED'
+        try:
+            self.set_state('PAUSE_REQUESTED', reason=reason)
+        except StateTransitionError:
+            self.emit('pause_request_ignored', reason=reason, state=self.state)
+            return
         self.pause_grace_deadline = time.monotonic() + self.args.pause_grace_seconds
         self.emit('pause_requested', reason=reason)
 
@@ -574,7 +661,7 @@ class Supervisor:
                 self.valid_checkpoints.remove(path)
                 self.checkpoint_infos.pop(path, None)
                 continue
-            info = verify_unchanged(directory, recorded, cfg=self.cfg)
+            info = verify_unchanged(directory, recorded, **self.checkpoint_expectations())
             if not info['valid']:
                 self.emit('checkpoint_revalidation_failed', path=path, errors=info['errors'])
                 self.valid_checkpoints.remove(path)
@@ -589,7 +676,20 @@ class Supervisor:
             return None
         return best[1] if best else None
 
-    def spawn_child(self, resume_dir=None):
+    def reject_recovery(self, source, errors, stages=None):
+        """Fail closed before any training subprocess exists."""
+        self.recovery_rejected = True
+        self.final_status = {'recovery_rejected': {
+            'source': source, 'errors': list(errors)[:20], 'stages': stages or []}}
+        self.emit('recovery_rejected', source=source, errors=list(errors)[:20],
+                  stages=stages or [], child_started=False)
+        try:
+            self.set_state('FAILED', 'checkpoint recovery rejected', source=source)
+        except StateTransitionError:
+            self.state = 'FAILED'
+        return False
+
+    def spawn_child(self, resume_dir=None, authorization='fresh'):
         self.attempt += 1
         pause_file = self.control / 'pause.request'
         if pause_file.exists():
@@ -602,23 +702,111 @@ class Supervisor:
         env['MC_SCORE_BATCH_SIZE'] = str(self.args.score_batch)
         env['MC_GRAD_BATCH_SIZE'] = str(self.args.grad_batch)
         env['MC_PAUSE_FILE'] = str(pause_file)
+        source = str(resume_dir) if resume_dir else None
+        resume_update = None
+        if self.expected_context_error:
+            return self.reject_recovery(source or 'fresh-start',
+                                        [f'run context unavailable: {self.expected_context_error}'])
+        if resume_dir:
+            try:
+                self.set_state('CHECKPOINT_VERIFYING', f'{authorization} resume admission',
+                               source=source)
+            except StateTransitionError as exc:
+                return self.reject_recovery(source, [str(exc)])
+            admission = admit_resume(
+                resume_dir, cfg=self.cfg, expected_run_id=self.run_id,
+                expected_config_sha256=self.expected_config_sha256,
+                expected_source_sha256=self.expected_source_sha256,
+                expected_data_sha256=self.expected_data_sha256,
+                expected_actor_sha256=self.expected_actor_sha256,
+                expected_reference_sha256=self.expected_reference_sha256,
+                expected_supervisor_sha256=self.identity.get('supervisor_sha256'),
+                create_snapshot=True,
+                snapshot_parent=self.control / 'recovery_snapshots')
+            if not admission.ok:
+                return self.reject_recovery(source, admission.errors, admission.stages)
+            resume_update = admission.info.get('update')
+            if not isinstance(resume_update, int):
+                return self.reject_recovery(source, ['checkpoint update is not an integer'],
+                                            admission.stages)
+            if resume_update >= self.target_updates:
+                return self.reject_recovery(
+                    source, [f'checkpoint update {resume_update} already reached target '
+                             f'{self.target_updates}; terminal state requires run_complete.json'],
+                    admission.stages)
+            if self.run_id is None:
+                self.run_id = admission.run_id
+                self.emit('run_id_adopted', run_id=self.run_id, source=source)
+            elif self.run_id != admission.run_id:
+                return self.reject_recovery(
+                    source, [f'checkpoint run_id {admission.run_id} differs from {self.run_id}'],
+                    admission.stages)
+            if not self.attempts:
+                self.historical_prefix = resume_update
+            try:
+                self.set_state('RECOVERY_READY', 'checkpoint and artifacts verified',
+                               source=source, update=resume_update,
+                               admission_stages=admission.stages,
+                               snapshot=admission.snapshot_dir)
+                if authorization == 'cli':
+                    self.set_state('AWAITING_USER_AUTHORIZATION',
+                                   'manual --resume requires an explicit transition')
+                    self.manual_authorization = True
+                    self.set_state('RUNNING', 'manual --resume authorized by CLI flag',
+                                   manual_authorization=True)
+                else:
+                    self.set_state('RUNNING', 'automatic crash recovery authorized',
+                                   authorization='automatic_crash_recovery')
+            except StateTransitionError as exc:
+                return self.reject_recovery(source, [str(exc)], admission.stages)
+            self.emit('recovery_admitted', source=source, snapshot=admission.snapshot_dir,
+                      update=resume_update, start_group=resume_update + 1,
+                      manifest_sha256=admission.info.get('manifest_sha256'),
+                      admission_stages=admission.stages)
+            cmd_resume = admission.snapshot_dir
+        else:
+            if self.run_id is None:
+                self.run_id = uuid.uuid4().hex
+            try:
+                self.set_state('RUNNING', 'fresh training start', authorization=authorization)
+            except StateTransitionError as exc:
+                return self.reject_recovery('fresh-start', [str(exc)])
+            cmd_resume = None
+        start_group = resume_update + 1 if isinstance(resume_update, int) else 1
+        self.attempts.append({'attempt': self.attempt, 'authorization': authorization,
+                              'resume_source': source,
+                              'resume_update': resume_update,
+                              'start_group': start_group,
+                              'observed': set()})
+        env['MC_RUN_ID'] = self.run_id
+        env['MC_SUPERVISOR_SHA256'] = self.identity['supervisor_sha256']
         cmd = [sys.executable, '-X', 'utf8', str(self.root / 'scripts/train_rl.py'),
                '--config', str((self.control / 'config_used.json').resolve()),
                '--updates', str(self.target_updates)]
-        if resume_dir:
-            cmd += ['--resume', str(Path(resume_dir).resolve())]
+        if cmd_resume:
+            cmd += ['--resume', str(Path(cmd_resume).resolve())]
         log_path = self.control / f'attempt_{self.attempt}.log'
-        self.emit('spawn_attempt', attempt=self.attempt, resume=resume_dir, cmd=cmd)
-        with log_path.open('ab') as log:
-            self.child = subprocess.Popen(cmd, cwd=self.root, env=env,
-                                          stdout=log, stderr=subprocess.STDOUT,
-                                          creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+        self.emit('spawn_attempt', attempt=self.attempt, resume_source=source,
+                  resume_snapshot=cmd_resume, authorization=authorization,
+                  start_group=start_group, run_id=self.run_id, cmd=cmd)
+        try:
+            with log_path.open('ab') as log:
+                self.child = subprocess.Popen(
+                    cmd, cwd=self.root, env=env, stdout=log, stderr=subprocess.STDOUT,
+                    creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+        except OSError as exc:
+            self.emit('spawn_failed', error=f'{type(exc).__name__}: {exc}')
+            try:
+                self.set_state('FAILED', 'training subprocess could not start')
+            except StateTransitionError:
+                self.state = 'FAILED'
+            return False
         self.run_dir = None
         self.metrics_tail = None
         self.last_progress = time.monotonic()
         self.stall_reported = False
         self.pause_grace_deadline = None
-        self.state = 'RUNNING'
+        return True
 
     def check_exit(self):
         code = self.child.poll()
@@ -683,9 +871,13 @@ class Supervisor:
     def run(self):
         self.emit('supervisor_start', python=sys.executable, hostname=socket.gethostname(),
                   protected=self.protected_before, protected_missing=self.protected_missing,
-                  identity=self.identity, identity_path=str(self.control / 'supervisor_identity.json'))
+                  identity=self.identity, identity_path=str(self.control / 'supervisor_identity.json'),
+                  state_machine=list(STATE_TRANSITIONS))
         resume = self.args.resume
-        self.spawn_child(resume_dir=resume)
+        if not self.spawn_child(resume_dir=resume,
+                                authorization='cli' if resume else 'fresh'):
+            self.write_status()
+            return 4
         try:
             while True:
                 self.gpu_sample()
@@ -714,23 +906,30 @@ class Supervisor:
                 time.sleep(self.args.interval)
         except KeyboardInterrupt:
             self.emit('supervisor_interrupted')
-            if self.child.poll() is None:
+            if self.child is not None and self.child.poll() is None:
                 self.request_pause('supervisor interrupted')
-            self.state = 'INTERRUPTED'
+            try:
+                self.set_state('FAILED', 'supervisor interrupted')
+            except StateTransitionError:
+                self.state = 'FAILED'
         except Exception:  # noqa: BLE001 - persist any supervisor failure
             (self.control / 'supervisor_failure.log').write_text(traceback.format_exc())
             self.emit('supervisor_exception', traceback=traceback.format_exc())
-            self.state = 'SUPERVISOR_FAILED'
             try:
-                if self.child.poll() is None:
+                if self.child is not None and self.child.poll() is None:
                     self.request_pause('supervisor internal failure')
             except Exception:  # noqa: BLE001
                 pass
+            try:
+                self.set_state('FAILED', 'supervisor internal failure')
+            except StateTransitionError:
+                self.state = 'FAILED'
         finally:
             summary = self.write_status({'final_state': self.state,
                                          'final_exit_code': self.exit_code,
                                          'metrics_rows': self.metrics_rows,
                                          'optimizer_updates': self.signal_groups,
+                                         'recovery_rejected': self.recovery_rejected,
                                          'final_status': self.final_status,
                                          })
             summary['protected_changed_at_end'] = {}
@@ -747,7 +946,7 @@ class Supervisor:
                     handle.close()
                 except Exception:  # noqa: BLE001
                     pass
-        return 0 if self.state == 'COMPLETED' else 2 if self.state == 'PAUSED' else 3
+        return supervisor_exit_code(self.state, self.recovery_rejected)
 
 
 def main():
