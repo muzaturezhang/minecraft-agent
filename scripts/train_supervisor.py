@@ -495,7 +495,10 @@ def write_supervisor_identity(control, root, config_path):
     config_file = Path(config_path)
     if not config_file.is_absolute():
         config_file = root / config_file
-    status = git_output(root, 'status', '--porcelain')
+    # --untracked-files=all overrides status.showUntrackedFiles=no so an
+    # untracked-only dirty tree cannot be reported as a clean commit.
+    status = git_output(root, 'status', '--porcelain', '--untracked-files=all')
+    show_untracked = git_output(root, 'config', '--get', 'status.showUntrackedFiles')
     identity = {
         'recorded_at': now(),
         'root': str(root),
@@ -504,6 +507,10 @@ def write_supervisor_identity(control, root, config_path):
         'git_branch': git_output(root, 'rev-parse', '--abbrev-ref', 'HEAD'),
         'git_dirty': None if status is None else bool(status),
         'git_status_porcelain': status,
+        'git_status_command': 'git status --porcelain --untracked-files=all',
+        'git_status_show_untracked_config': show_untracked,
+        'git_tracked_changes': None,
+        'git_staged_changes': None,
         'supervisor_path': str(Path(__file__).resolve()),
         'supervisor_sha256': sha256(Path(__file__).resolve()),
         'config_path': str(config_file),
@@ -522,12 +529,23 @@ def write_supervisor_identity(control, root, config_path):
         identity['cuda_available'] = torch.cuda.is_available()
     except Exception as exc:  # noqa: BLE001 - identity must still be recorded
         identity['torch_error'] = f'{type(exc).__name__}: {exc}'
-    if status:
+    tracked = subprocess.run(['git', 'diff', 'HEAD', '--quiet'], cwd=root, capture_output=True)
+    staged = subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=root, capture_output=True)
+    identity['git_tracked_changes'] = tracked.returncode == 1
+    identity['git_staged_changes'] = staged.returncode == 1
+    if status is None:
+        identity['git_dirty'] = None
+    elif status:
+        identity['git_dirty'] = True
+    else:
+        identity['git_dirty'] = bool(identity['git_tracked_changes'] or identity['git_staged_changes'])
+    if status or identity['git_tracked_changes'] or identity['git_staged_changes']:
         diff = subprocess.run(['git', 'diff', 'HEAD'], cwd=root, capture_output=True)
         patch = control / 'workspace_changes.patch'
         patch.write_bytes(diff.stdout)
         identity['workspace_patch_sha256'] = sha256(patch)
         identity['workspace_patch_bytes'] = len(diff.stdout)
+    if status:
         untracked = git_output(root, 'ls-files', '--others', '--exclude-standard')
         identity['untracked_files'] = untracked.splitlines() if untracked else []
     target = control / 'supervisor_identity.json'
