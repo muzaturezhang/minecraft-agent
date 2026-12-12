@@ -1,0 +1,73 @@
+{
+  "version": "rl_handoff",
+  "algorithm": "episodic_rloo",
+  "model_name": "Qwen/Qwen3-0.6B",
+  "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "seed": 123,
+  "tasks_path": "data/datasets/multistep_v1/tasks.json",
+  "recipes_path": "data/datasets/multistep_v1/recipe_catalog.json",
+  "output_root": "runs/final_sprint/A_seed_123",
+  "train_scene_limit": 0,
+  "updates": 100,
+  "group_size": 4,
+  "max_steps": 12,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.0,
+  "max_grad_norm": 1.0,
+  "kl_beta": 0.01,
+  "loss_normalizer": 128.0,
+  "dtype": "auto",
+  "gradient_checkpointing": true,
+  "lora": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "generation": {
+    "max_prompt_tokens": 4096,
+    "max_new_tokens": 128,
+    "temperature": 1.0
+  },
+  "rewards": {
+    "success": 1.0,
+    "step_cost": 0.01,
+    "invalid_cost": 0.05,
+    "repeat_failure_cost": 0.05
+  },
+  "curriculum": [
+    {
+      "through_update": 100,
+      "difficulties": [
+        "L0",
+        "L1",
+        "L2"
+      ]
+    }
+  ],
+  "validation": {
+    "every_updates": 50,
+    "scene_limit": 30,
+    "instruction_variant": 0
+  },
+  "checkpoint_every_updates": 10,
+  "abort_after_zero_signal_groups": 20,
+  "abort_after_no_success_groups": 40,
+  "reference_adapter": "models/sft_warmup",
+  "reference_adapter_sha256": "968b7966d31691b0a6d4aff231bff5a26383deb70c8788df3f1dd377aedaff1d",
+  "scene_sampling": "shuffled_epoch",
+  "batch_rollouts": true,
+  "actor_adapter": "models/rl_78",
+  "actor_adapter_sha256": "3d785b054c7719a011626463575b5255b11e6c1d8a7be2a928d6a05c2899d049",
+  "recovery_pool_path": "data/datasets/recovery_v2/pool.json",
+  "recovery_pool_sha256": "87d3fdc282a7b37ab75bfc43c5cba8e2e6eb4be10540ead0b21c4e8cc4bbf4f8",
+  "recovery_fraction": 0.5,
+  "credit_assignment": "recovery_local",
+  "branch_weight": 0.5,
+  "branch_max_prefix": 6
+}
