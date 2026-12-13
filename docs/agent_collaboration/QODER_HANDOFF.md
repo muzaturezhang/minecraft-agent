@@ -1,7 +1,7 @@
 # Qoder 交接文档（QODER_HANDOFF）
 
-> 更新时间：2026-12-13（Final Research Release 1.0 收尾；历史轮次内容保留于第 1–10 节）
-> 最新分支：`release/final-release-1.0`（本地，未 push，未合并 main）
+> 更新时间：2026-12-13（Final Research Release 1.0 收尾；历史轮次内容保留于第 1–10 节；Release 1.0 Targeted Correction 见第 12 节）
+> 最新分支：`release/final-release-1.0-corrections`（本地，未 push，未合并 main；Release 1.0 的提交保留在 `release/final-release-1.0`）
 > 历史分支：`fix/supervisor-recovery-integrity`（第 1–9 节）
 > 负责人：Qoder（Lead Developer / Experiment Executor）
 > 接收方：Codex（Independent Code Reviewer / QA）
@@ -142,11 +142,13 @@ F1 的统一入口覆盖：manual CLI、automatic crash recovery、restart scan�
   - `f12e79d` release: add final sprint pipeline, repeat configs and protocol addendum
   - `feb1dbf` release: record final sprint analysis, run logs and training records
   - 本文件所在提交（HEAD）：QODER_HANDOFF 更新
-- 保留为未跟踪、未提交：`runs/final_sprint/eval*/…/evaluation.json`（11 份新评估 JSON，含在发布证据 ZIP 与桌面发布包中）、checkpoint 权重（`*.safetensors`、`*.pt`）、`rollouts.jsonl`、`runs/final_sprint/smoke_*` 与 gitignored 的 `outputs/`。
+- 保留为未跟踪、未提交：`runs/final_sprint/eval*/…/evaluation.json`（17 份新评估 JSON，含在发布证据 ZIP 与桌面发布包中）、checkpoint 权重（`*.safetensors`、`*.pt`）、`rollouts.jsonl`、`runs/final_sprint/smoke_*` 与 gitignored 的 `outputs/`。
 - `docs/agent_collaboration/CODEX_REVIEW.md` 的既有修改非本轮产生，未提交、未触碰。
 - 未覆盖 main、未删除旧分支、未强制推送、未修改历史实验提交。
 
 ### 11.3 桌面交付物与 SHA256
+
+> 以下为 Release 轮记录；Targeted Correction 后的最终交付物与哈希见第 12.3 节。
 
 发布目录：`C:\Users\pc\Desktop\Minecraft-Agent-Final-Release-1.0\`（149 个文件；`audit/SHA256_MANIFEST.txt` 覆盖除自身外 148 个文件，`sha256sum -c` 全部通过）。
 
@@ -174,3 +176,48 @@ F1 的统一入口覆盖：manual CLI、automatic crash recovery、restart scan�
 
 等待 Codex 最终复审；复审通过且用户明确确认前，不 push、不合并 main、不启动新训练。补充重复协议的 Git 跟踪强度弱于主计划（审计已披露），如需补强可在复审后单独提交或注明。
 
+---
+
+## 12. Release 1.0 Targeted Correction（2026-12-13）
+
+### 12.1 范围与结论
+
+- 依据 `docs/agent_collaboration/FINAL_RELEASE_REVIEW.md`（第二轮复审，结论 FAIL）对 Release 1.0 做最小范围修订：只修正事实表述与证据包缺失，**不重新训练、不重新评估、不修改任何历史实验结果、模型权重、数据池与 Test 250**。
+- 修订覆盖：Baseline 16 步表述（6 条新增成功中仅 2 条在 12 步内完成）、valid150 构成（150 个唯一任务/场景组；1 主指令 + 2 语言变体，评估用变体 0）、四条同前缀轨迹归因（预算截断 vs 未定位分叉）、新增 `failures.md`（由两份失败 JSON 重算）、optimizer 步数 92–100、池单位（890 键/1,375 前缀；1,400/2,712）、27 次翻转引用、0–3 任务波动、"事后归档"表述、审计包 16 JSON + 3 CSV。
+- 逐项前后对比与数据来源见桌面 `Minecraft-Agent-Final-Release-1.0-Correction-Report.md`。
+
+### 12.2 Git（本地，未 push）
+
+- 修订分支：`release/final-release-1.0-corrections`（自 `release/final-release-1.0` @ `ce23976` 创建；`f12e79d`/`feb1dbf`/`ce23976` 三次 Release 提交完整保留）。
+- 提交：
+  - `6284d62` release: add failure markdown report generated from frozen failure JSONs（新增 `scripts/build_failure_markdown.py` 与 `runs/final_sprint/analysis/failures.md`）
+  - 本文件所在提交：QODER_HANDOFF 更新（修订记录）
+- `docs/agent_collaboration/CODEX_REVIEW.md` 的既有未提交修改非本轮产生，未提交、未触碰（diff 145 行；文件 SHA256 `7c1b11f317cfa01922c6beada18bfd5457ee23134ed94e8499c0e3deba9dd3e2`；备份保留于原临时目录）。
+- 未修改 main（`5f3f195`）、未推送、未强制推送、未合并、未删除分支。
+
+### 12.3 最终交付物与 SHA256（修订后）
+
+| 交付物 | 大小/条目 | SHA256 |
+|---|---|---|
+| `Minecraft-Agent-Final-Research-Report.md` | 466 行 | `d013de5535bd7a1cb8dc022e12bfb05bedac221febec6ebbbd7fa6c5617d48d5` |
+| `Minecraft-Agent-Final-Release-Evidence.zip` | 1,936,124 B / 232 条目 | `d62390fc4e13159d7503daeca2e8c084462f76dc87fdbef9c6b89542d9ccf251` |
+| 发布目录 SHA256 清单 | 149 行 | `4b1e7a7caf0eee6b60d1529544e3acf167b5dd45b0ce2f0dcd53be235abc67f9` |
+| 发布目录 `README.md` | — | `e8f19307e3839a136f768983175c3850dba84a0aae1f91ff97232a196e984e1c` |
+| `evaluations/failure_analysis/failures.md` | 7,377 B | `3d2d39e1d06cbbe0687848a0c0b52dc53db7ee823d57aa825b7a92a946bdc2ea` |
+| `Minecraft-Agent-Final-Independent-Audit.md`（不变） | 审计报告 | `f966c3da595b2ad082263ec12bdf25feef4c6a483a55b3dd974ff9e75ab25d77` |
+| `Minecraft-Agent-Final-Independent-Audit-Evidence.zip`（不变） | 500,903 B | `eadadcd6fbb44f236a242a9813eafa295724d973e01e1ad68fbaab7b7601df1a` |
+| `Minecraft-Agent-Final-Improvement-*`（历史，不变） | — | `c3f48751…bb18` / `1a43992e…f8c` |
+
+桌面 `Minecraft-Agent-Final-Release-SHA256.txt` 包含上述八项，`sha256sum -c` 全部通过。ZIP 解压后内部 `SHA256SUMS.txt` 231 项全部通过（不含自身）；`git_info.txt` 记录打包时分支 `release/final-release-1.0-corrections`、HEAD `6284d62`。
+
+### 12.4 验证结果（修订后）
+
+- 发布清单 149/149 OK；ZIP CRC OK、解压可完整提取、内部 `SHA256SUMS.txt` 231/231 OK；`failures.md` 已在 ZIP 内；无模型权重、优化器状态或凭据。
+- 报告双副本逐字节一致（`d013de55…`，466 行，18 节结构未变）；README/Methodology/Limitations/Evidence_Inventory/Reproduction_Guide/training_summary 的受影响表述已统一修订。
+- 冻结资产 17/17 未变（模型、池、tasks/recipes、Test 250、三份历史评估）；20 份评估 JSON 与全部训练记录未改动。
+- `failures.md` 全部数字由 `failure_analysis.json` / `failure_analysis16.json` 重算并交叉断言（95→87、L1 36→36 / L2 59→51、4→19、25→37、24→36、首错中位 3/2/2.5→3/2/2），生成脚本为 `scripts/build_failure_markdown.py`。
+- 本轮未启动训练、推理或 A/B 实验；未覆盖 `CODEX_REVIEW.md`。
+
+### 12.5 下一步
+
+- 等待 Codex 最终复审；复审通过且用户明确确认前，不 push、不合并 main、不启动新训练。
