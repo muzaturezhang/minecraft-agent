@@ -1,0 +1,3 @@
+d013de5535bd7a1cb8dc022e12bfb05bedac221febec6ebbbd7fa6c5617d48d5  Minecraft-Agent-Final-Research-Report.md
+d62390fc4e13159d7503daeca2e8c084462f76dc87fdbef9c6b89542d9ccf251  Minecraft-Agent-Final-Release-Evidence.zip
+f966c3da595b2ad082263ec12bdf25feef4c6a483a55b3dd974ff9e75ab25d77  Minecraft-Agent-Final-Independent-Audit.md
