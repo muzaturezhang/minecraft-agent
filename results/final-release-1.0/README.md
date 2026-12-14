@@ -15,6 +15,7 @@ Baseline 两次跨预算比较平均净增 **4.5 个任务**。在 12 步多 see
 - [最终研究报告](Minecraft-Agent-Final-Research-Report.md)
 - [完整证据 ZIP](Minecraft-Agent-Final-Release-Evidence.zip)
 - [独立实验审计报告](Minecraft-Agent-Final-Independent-Audit.md)
+- [六份最终 LoRA 权重和加载说明](adapters/README.md)
 - [发布文件 SHA256 校验清单](SHA256SUMS.txt)
 
 证据 ZIP 包含 20 份原始评估 JSON、运行上下文、训练摘要与日志、失败分析和内部 SHA256 清单。最终复审核对了 231 项 ZIP 内部哈希及 27 项冻结资产。复审以代码提交 `53490ce1453f2b96148f32094605e1a842db4fc4` 为起点。
